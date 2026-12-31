@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MARVEL SURVIVOR — Phase 3 (Outfits & Mobile)</title>
+  <title>MARVEL SURVIVOR — Version 3.8.1</title>
   <style>
     /* =====================================================================
        COMIC-TACTICAL DARK THEME & LAYOUT
@@ -307,13 +307,34 @@
       font-size: 1.02rem;
       font-weight: 800;
       color: #fff;
+      line-height: 1.15;
+    }
+
+    .hero-type-row {
+      display: flex;
+      align-items: center;
+      margin-top: 3px;
+    }
+
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .hero-weapon-tag {
       font-size: 0.75rem;
       color: var(--accent-cyan);
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .hero-pool-preview {
@@ -1174,6 +1195,89 @@
       flex-wrap: wrap;
     }
 
+    /* Settings Modal Controls */
+    .settings-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .settings-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .volume-control-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+      justify-content: flex-end;
+    }
+
+    .volume-slider {
+      width: 150px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .volume-pct {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .code-input {
+      flex: 1;
+      background: rgba(11, 15, 25, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .code-status {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      min-height: 16px;
+    }
+
     @media (max-width: 680px) {
       .importer-grid { grid-template-columns: 1fr; }
       .title-header { gap: 8px; padding-bottom: 10px; margin-bottom: 10px; }
@@ -1248,6 +1352,7 @@
           <div class="hud-badge">
             <span id="hudFactionDot" style="width:9px;height:9px;border-radius:50%;background:#22c55e;"></span>
             <span id="hudFactionName">HYDRA</span>
+            <span id="hudFactionType" class="type-chip" style="margin-left:2px;">💪 BRAWN</span>
           </div>
           <div class="hud-badge" id="hudBiomeBadge" style="border-color:#f59e0b;">
             <span id="hudBiomeIcon">🌆</span>
@@ -1257,6 +1362,7 @@
         <div class="hud-timer" id="hudTimer">00:00</div>
         <div class="hud-right">
           <div class="hud-badge" style="color:#f87171;">KILLS: <span id="hudKills">0</span></div>
+          <button type="button" class="hud-pause-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶</button>
           <button type="button" class="hud-pause-btn" id="muteBtn" title="Toggle Sound Effects">🔊</button>
           <button type="button" class="hud-pause-btn" id="pauseBtn">PAUSE</button>
         </div>
@@ -1289,7 +1395,7 @@
     <div class="title-header">
       <div>
         <div class="logo-title"><span>MARVEL</span> SURVIVOR</div>
-        <div class="logo-sub">Phase 3 • 25 Heroes • Unlockable Alt Outfits (Lv 6) • Mobile & Desktop Ready</div>
+        <div class="logo-sub">Version 3.8.1 • 37 Heroes • Optimized & Rebalanced • Ready for 4.0</div>
       </div>
       <div class="header-actions">
         <div class="record-pill">
@@ -1298,6 +1404,7 @@
           <span>BEST KILLS: <strong id="bestKillsDisplay">0</strong></span>
           <span>BOSSES: <strong id="bestBossesDisplay">0</strong></span>
         </div>
+        <button type="button" class="btn btn-secondary" id="openSettingsMenuBtn">⚙️ SETTINGS</button>
         <button type="button" class="btn btn-secondary" id="openSpritesBtn">🎨 CUSTOM SPRITES</button>
         <button type="button" class="btn btn-random" id="randomHeroBtn">🎲 RANDOM HERO</button>
       </div>
@@ -1345,7 +1452,41 @@
       <div class="modal-sub">WASD / Arrows or Drag to move. Switch abilities with 1–4, Q/E, Scroll, or clicking slots. Press TAB to toggle Active Focus / Auto-All.</div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="resumeBtn">RESUME</button>
+        <button type="button" class="btn btn-secondary" id="openSettingsPauseBtn">⚙️ SETTINGS</button>
         <button type="button" class="btn btn-secondary" id="quitToMenuBtn">CHANGE HERO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="overlay hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-title" style="color:#38bdf8;">SETTINGS</div>
+      <div class="modal-sub">Adjust master sound effects volume and display options.</div>
+      <div class="settings-group">
+        <div class="settings-row">
+          <span class="settings-label">Master Volume</span>
+          <div class="volume-control-wrap">
+            <button type="button" class="btn btn-secondary" id="settingsMuteBtn" style="padding:6px 10px; font-size:0.82rem;">🔊</button>
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="70" />
+            <span class="volume-pct" id="volumePctLabel">70%</span>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Display Mode</span>
+          <button type="button" class="btn btn-secondary" id="settingsFullscreenBtn" style="padding:7px 14px; font-size:0.82rem;">⛶ TOGGLE FULLSCREEN</button>
+        </div>
+      </div>
+      <div class="settings-group">
+        <span class="settings-label">Secret Codes</span>
+        <div class="code-input-row">
+          <input type="text" id="cheatCodeInput" class="code-input" placeholder="Enter code..." autocomplete="off" />
+          <button type="button" class="btn btn-random" id="applyCodeBtn" style="padding:8px 14px; font-size:0.8rem;">APPLY</button>
+        </div>
+        <div id="cheatCodeStatus" class="code-status">Enter a code to unlock outfits for previewing.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="closeSettingsBtn">DONE</button>
       </div>
     </div>
   </div>
@@ -1446,7 +1587,8 @@
     const RECORDS_KEY = 'marvel_survivor_records_v2';
     const CUSTOM_SPRITES_KEY = 'marvel_survivor_custom_sprites_v1';
     const MASTERY_KEY = 'marvel_survivor_mastery_v1';
-    const OUTFIT_UNLOCK_LEVEL = 6;
+    const OUTFIT_TIER_LEVELS = [10, 50, 100];
+    const OUTFIT_UNLOCK_LEVEL = OUTFIT_TIER_LEVELS[0];
     const memoryStorage = {};
 
     function safeGetStorage(key, fallback) {
@@ -1498,26 +1640,52 @@
     function getHeroMastery(heroId) {
       const all = loadMastery();
       const entry = all[heroId];
+      const maxLevel = (entry && entry.maxLevel) || 0;
+      let outfitTier = 0;
+      if (entry && typeof entry.outfitTier === 'number') {
+        outfitTier = entry.outfitTier;
+      } else if (entry && entry.useAlt) {
+        outfitTier = 1;
+      }
       return {
-        maxLevel: (entry && entry.maxLevel) || 0,
-        useAlt: !!(entry && entry.useAlt)
+        maxLevel,
+        outfitTier,
+        useAlt: outfitTier > 0
       };
     }
 
     function saveHeroMastery(heroId, patch) {
       const all = loadMastery();
-      const curr = all[heroId] || { maxLevel: 0, useAlt: false };
-      all[heroId] = Object.assign({}, curr, patch);
+      const curr = getHeroMastery(heroId);
+      const next = Object.assign({}, curr, patch);
+      next.useAlt = (next.outfitTier || 0) > 0;
+      all[heroId] = next;
       safeSetStorage(MASTERY_KEY, all);
       return all[heroId];
     }
 
+    function getUnlockedOutfitTier(maxLevel) {
+      let unlocked = 0;
+      for (let i = 0; i < OUTFIT_TIER_LEVELS.length; i++) {
+        if (maxLevel >= OUTFIT_TIER_LEVELS[i]) unlocked = i + 1;
+      }
+      return unlocked;
+    }
+
     // Lightweight Procedural Web Audio SFX (Zero external files)
+    const AUDIO_SETTINGS_KEY = 'marvel_survivor_audio_v1';
+    const savedAudio = safeGetStorage(AUDIO_SETTINGS_KEY, { volume: 0.7, muted: false });
+
     const SFX = {
       ctx: null,
-      muted: false,
+      muted: !!(savedAudio && savedAudio.muted),
+      volume: (savedAudio && typeof savedAudio.volume === 'number') ? savedAudio.volume : 0.7,
+      lastPlayed: {},
+      save() {
+        safeSetStorage(AUDIO_SETTINGS_KEY, { volume: this.volume, muted: this.muted });
+      },
       ensure() {
-        if (this.muted) return null;
+        if (this.muted || this.volume <= 0) return null;
         try {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -1538,14 +1706,46 @@
           const gain = ac.createGain();
           osc.type = type || 'square';
           osc.frequency.setValueAtTime(freq, now);
-          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-          gain.gain.setValueAtTime(vol || 0.06, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+          const scaledVol = Math.max(0.001, (vol || 0.06) * this.volume);
+          gain.gain.setValueAtTime(scaledVol, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           osc.connect(gain);
           gain.connect(ac.destination);
           osc.start(now);
           osc.stop(now + dur);
         } catch (e) {}
+      },
+      ability(type) {
+        const now = performance.now();
+        const cooldowns = {
+          projectile: 95, beam: 140, fan: 110, ricochet: 120, boomerang: 160,
+          grenade: 160, nova: 180, slash: 100, sword: 110, blink: 150,
+          dash: 160, teleport: 160, chain: 130, web_tether: 140,
+          strike: 150, trail: 240, turret: 220
+        };
+        const minGap = cooldowns[type] || 110;
+        if (this.lastPlayed[type] && now - this.lastPlayed[type] < minGap) return;
+        this.lastPlayed[type] = now;
+        switch (type) {
+          case 'projectile': this.tone(540, 0.07, 'square', 0.045, 250); break;
+          case 'beam':       this.tone(860, 0.13, 'sawtooth', 0.05, 310); break;
+          case 'fan':        this.tone(620, 0.08, 'triangle', 0.05, 370); break;
+          case 'ricochet':   this.tone(740, 0.08, 'square', 0.045, 980); break;
+          case 'boomerang':  this.tone(320, 0.12, 'sine', 0.055, 520); break;
+          case 'grenade':    this.tone(160, 0.17, 'sawtooth', 0.075, 55); break;
+          case 'nova':       this.tone(210, 0.21, 'sawtooth', 0.075, 65); break;
+          case 'slash':      this.tone(640, 0.09, 'sawtooth', 0.06, 180); break;
+          case 'sword':      this.tone(760, 0.11, 'sawtooth', 0.065, 210); break;
+          case 'blink':      this.tone(900, 0.13, 'sine', 0.065, 240); break;
+          case 'dash':       this.tone(260, 0.14, 'triangle', 0.07, 680); break;
+          case 'teleport':   this.tone(980, 0.14, 'sine', 0.07, 190); break;
+          case 'chain':      this.tone(960, 0.10, 'sawtooth', 0.055, 420); break;
+          case 'web_tether': this.tone(820, 0.13, 'sawtooth', 0.06, 510); break;
+          case 'strike':     this.tone(480, 0.16, 'triangle', 0.07, 110); break;
+          case 'trail':      this.tone(190, 0.08, 'sine', 0.035, 130); break;
+          case 'turret':     this.tone(520, 0.10, 'square', 0.05, 760); break;
+        }
       },
       xp() { this.tone(660, 0.06, 'sine', 0.04, 920); },
       levelUp() {
@@ -1568,12 +1768,33 @@
       }
     };
 
+    function toggleFullscreen() {
+      try {
+        const doc = document;
+        const el = document.documentElement;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => showEquipToast('Fullscreen unavailable in this view'));
+          } else {
+            showEquipToast('Fullscreen not supported on this browser');
+          }
+        } else {
+          const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+          if (exit) exit.call(doc);
+        }
+      } catch (e) {
+        showEquipToast('Fullscreen unavailable in this view');
+      }
+    }
+
     /* =====================================================================
        1. ABILITY, HERO, PASSIVE & FACTION DATA
        ===================================================================== */
     const ABILITIES = {
       // --- IRON MAN ---
-      repulsor_blast: { id: 'repulsor_blast', name: 'Repulsor Blast', icon: '⚡', color: '#38bdf8', type: 'projectile', shape: 'bolt', dmg: 19, cd: 0.65, count: 1, speed: 580, pierce: 1, desc: 'Fast auto-targeted repulsor energy bolts.' },
+      repulsor_blast: { id: 'repulsor_blast', name: 'Repulsor Blast', icon: '⚡', color: '#38bdf8', type: 'projectile', shape: 'bolt', dmg: 23, cd: 0.58, count: 1, speed: 600, pierce: 1, desc: 'Fast auto-targeted repulsor energy bolts.' },
       unibeam_laser: { id: 'unibeam_laser', name: 'Unibeam Laser', icon: '🔆', color: '#60a5fa', type: 'beam', shape: 'laser', dmg: 32, cd: 1.25, count: 1, speed: 820, pierce: 99, desc: 'High-powered piercing chest beam.' },
       micro_missiles: { id: 'micro_missiles', name: 'Micro-Missile Barrage', icon: '🚀', color: '#f97316', type: 'grenade', shape: 'dart', dmg: 26, cd: 1.45, count: 2, speed: 420, area: 58, desc: 'Explosive mini-rockets that detonate on impact.' },
       arc_pulse_nova: { id: 'arc_pulse_nova', name: 'Arc Pulse Nova', icon: '💠', color: '#38bdf8', type: 'nova', dmg: 28, cd: 1.65, area: 110, knock: 34, desc: 'Electromagnetic shockwave knocking foes back.' },
@@ -1581,15 +1802,15 @@
       orbital_repulsor: { id: 'orbital_repulsor', name: 'Orbital Repulsor Ring', icon: '🛸', color: '#7dd3fc', type: 'orbit', dmg: 15, cd: 0.2, count: 2, area: 76, desc: 'Orbiting repulsor drones shredding nearby foes.' },
 
       // --- CAPTAIN AMERICA ---
-      vibranium_shield: { id: 'vibranium_shield', name: 'Ricochet Shield', icon: '🛡️', color: '#ef4444', type: 'ricochet', shape: 'shield', dmg: 25, cd: 1.2, count: 1, speed: 500, bounces: 3, desc: 'Throws shield that ricochets between targets.' },
+      vibranium_shield: { id: 'vibranium_shield', name: 'Ricochet Shield', icon: '🛡️', color: '#ef4444', type: 'ricochet', shape: 'shield', dmg: 28, cd: 1.08, count: 1, speed: 520, bounces: 3, desc: 'Throws shield that ricochets between targets.' },
       shield_bash_wave: { id: 'shield_bash_wave', name: 'Shield Bash Wave', icon: '🌊', color: '#3b82f6', type: 'slash', dmg: 28, cd: 1.05, area: 88, knock: 42, desc: 'Heavy frontal kinetic bash with strong knockback.' },
-      star_charge: { id: 'star_charge', name: 'Star-Spangled Charge', icon: '⭐', color: '#60a5fa', type: 'blink', dmg: 30, cd: 1.35, area: 74, desc: 'Lunges into nearby enemies with a shield slam.' },
+      star_charge: { id: 'star_charge', name: 'Star-Spangled Charge', icon: '⭐', color: '#60a5fa', type: 'dash', dmg: 32, cd: 1.45, area: 76, knock: 34, desc: 'Rushes forward through enemies with a vibranium shield slam.' },
       tactical_frag: { id: 'tactical_frag', name: 'Tactical Frag Grenade', icon: '💣', color: '#fb923c', type: 'grenade', dmg: 34, cd: 1.6, count: 1, speed: 380, area: 75, desc: 'Throws an explosive tactical grenade.' },
       ricochet_storm: { id: 'ricochet_storm', name: 'Ricochet Disk Storm', icon: '💿', color: '#e2e8f0', type: 'fan', shape: 'shield', dmg: 16, cd: 1.0, count: 3, speed: 520, pierce: 2, desc: 'Fires a spread of vibranium kinetic disks.' },
       sentinel_orbit: { id: 'sentinel_orbit', name: 'Sentinel Orbit Shield', icon: '🔵', color: '#2563eb', type: 'orbit', dmg: 16, cd: 0.2, count: 2, area: 74, desc: 'Protective rotating shield aura.' },
 
       // --- THOR ---
-      mjolnir_chain: { id: 'mjolnir_chain', name: 'Chain Lightning', icon: '🌩️', color: '#60a5fa', type: 'chain', dmg: 24, cd: 1.25, count: 4, desc: 'Jagged Asgardian lightning arcing across foes.' },
+      mjolnir_chain: { id: 'mjolnir_chain', name: 'Chain Lightning', icon: '🌩️', color: '#60a5fa', type: 'chain', dmg: 27, cd: 1.12, count: 4, desc: 'Jagged Asgardian lightning arcing across foes.' },
       hammer_spin: { id: 'hammer_spin', name: 'Hammer Spin Orbit', icon: '🔨', color: '#93c5fd', type: 'orbit', dmg: 18, cd: 0.2, count: 2, area: 78, desc: 'Spinning Mjolnir vortex orbiting the hero.' },
       thunderclap_nova: { id: 'thunderclap_nova', name: 'Thunderclap Nova', icon: '⚡', color: '#38bdf8', type: 'nova', dmg: 30, cd: 1.6, area: 118, knock: 38, desc: 'Massive thunder shockwave stunning nearby foes.' },
       bifrost_strike: { id: 'bifrost_strike', name: 'Bifrost Strike', icon: '🌈', color: '#a5f3fc', type: 'strike', dmg: 40, cd: 1.45, count: 2, area: 58, desc: 'Calls down rainbow lightning pillars on enemies.' },
@@ -1597,7 +1818,7 @@
       godblast_beam: { id: 'godblast_beam', name: 'Godblast Beam', icon: '☄️', color: '#fde047', type: 'beam', shape: 'laser', dmg: 36, cd: 1.4, count: 1, speed: 840, pierce: 99, desc: 'Piercing golden Asgardian energy beam.' },
 
       // --- HULK ---
-      seismic_shockwave: { id: 'seismic_shockwave', name: 'Seismic Slam', icon: '💥', color: '#22c55e', type: 'nova', dmg: 32, cd: 1.6, area: 120, knock: 48, desc: 'Earth-shattering smash with massive knockback.' },
+      seismic_shockwave: { id: 'seismic_shockwave', name: 'Seismic Slam', icon: '💥', color: '#22c55e', type: 'nova', dmg: 36, cd: 1.42, area: 124, knock: 50, desc: 'Earth-shattering smash with massive knockback.' },
       thunderclap_wave: { id: 'thunderclap_wave', name: 'Thunderclap Wave', icon: '👏', color: '#4ade80', type: 'fan', shape: 'crescent', dmg: 22, cd: 1.15, count: 4, speed: 500, pierce: 3, desc: 'Concussive sonic wave fan.' },
       gamma_boulder: { id: 'gamma_boulder', name: 'Gamma Boulder Toss', icon: '🪨', color: '#86efac', type: 'grenade', dmg: 38, cd: 1.55, count: 1, speed: 390, area: 82, desc: 'Hurls a massive boulder that shatters on impact.' },
       rage_aura_ring: { id: 'rage_aura_ring', name: 'Rage Aura Ring', icon: '🟢', color: '#16a34a', type: 'orbit', dmg: 18, cd: 0.2, count: 3, area: 80, desc: 'Radiating gamma orbs pulsing around Hulk.' },
@@ -1605,9 +1826,9 @@
       worldbreaker_quake: { id: 'worldbreaker_quake', name: 'Worldbreaker Quake', icon: '🌋', color: '#4ade80', type: 'trail', dmg: 20, cd: 0.65, area: 50, desc: 'Leaves cracked radioactive gamma zones behind.' },
 
       // --- WOLVERINE ---
-      adamantium_xslash: { id: 'adamantium_xslash', name: 'X-Slash', icon: '⚔️', color: '#facc15', type: 'slash', dmg: 28, cd: 0.85, area: 84, desc: 'Ferocious close-range dual adamantium cross-slash.' },
+      adamantium_xslash: { id: 'adamantium_xslash', name: 'X-Slash', icon: '⚔️', color: '#facc15', type: 'slash', dmg: 29, cd: 0.78, area: 86, desc: 'Ferocious close-range dual adamantium cross-slash.' },
       berserker_flurry: { id: 'berserker_flurry', name: 'Berserker Claw Flurry', icon: '🐾', color: '#fbbf24', type: 'projectile', shape: 'crescent', dmg: 16, cd: 0.45, count: 2, speed: 540, pierce: 2, desc: 'Rapid-fire razor claw shockwaves.' },
-      feral_lunge: { id: 'feral_lunge', name: 'Feral Lunge Strike', icon: '🐺', color: '#eab308', type: 'blink', dmg: 32, cd: 1.2, area: 72, desc: 'Pounces directly onto nearby foes.' },
+      feral_lunge: { id: 'feral_lunge', name: 'Feral Lunge Strike', icon: '🐺', color: '#eab308', type: 'dash', dmg: 33, cd: 1.2, area: 76, knock: 26, desc: 'Dashes savagely straight into nearby foes.' },
       claw_cyclone: { id: 'claw_cyclone', name: 'Spinning Claw Cyclone', icon: '🌀', color: '#fde047', type: 'orbit', dmg: 17, cd: 0.2, count: 3, area: 72, desc: 'Whirling adamantium blades around Wolverine.' },
       bone_spike_fan: { id: 'bone_spike_fan', name: 'Bone Spike Fan', icon: '🦴', color: '#f8fafc', type: 'fan', shape: 'dart', dmg: 17, cd: 1.0, count: 4, speed: 520, pierce: 1, desc: 'Launches a razor-sharp fan of spikes.' },
       adrenaline_nova: { id: 'adrenaline_nova', name: 'Adrenaline Surge Nova', icon: '💢', color: '#ef4444', type: 'nova', dmg: 28, cd: 1.5, area: 105, knock: 32, desc: 'Feral roar shockwave blasting foes away.' },
@@ -1629,15 +1850,15 @@
       hurricane_trail: { id: 'hurricane_trail', name: 'Hurricane Trail', icon: '💨', color: '#94a3b8', type: 'trail', dmg: 16, cd: 0.55, area: 46, slow: 1.5, desc: 'Leaves raging storm vortices behind you.' },
 
       // --- NIGHTCRAWLER ---
-      bamf_slash: { id: 'bamf_slash', name: 'Bampf Teleport AoE', icon: '💨', color: '#a855f7', type: 'blink', dmg: 30, cd: 1.1, area: 76, desc: 'Teleports a brimstone slash onto nearby foes.' },
-      twin_cutlass: { id: 'twin_cutlass', name: 'Twin Cutlass Flurry', icon: '⚔️', color: '#c084fc', type: 'slash', dmg: 26, cd: 0.85, area: 82, desc: 'Rapid twin-blade swashbuckler strikes.' },
+      bamf_slash: { id: 'bamf_slash', name: 'Bampf Teleport AoE', icon: '💨', color: '#a855f7', type: 'teleport', dmg: 32, cd: 1.25, area: 80, desc: 'Teleports Nightcrawler directly onto nearby foes in a brimstone burst.' },
+      twin_cutlass: { id: 'twin_cutlass', name: 'Twin Cutlass Flurry', icon: '⚔️', color: '#c084fc', type: 'sword', dmg: 28, cd: 0.85, area: 92, desc: 'Wide sweeping twin-cutlass swashbuckler cleave.' },
       brimstone_trail: { id: 'brimstone_trail', name: 'Brimstone Trail', icon: '🟣', color: '#7e22ce', type: 'trail', dmg: 17, cd: 0.55, area: 48, desc: 'Drops toxic brimstone smoke clouds.' },
       shadow_blink: { id: 'shadow_blink', name: 'Shadow Blink Barrage', icon: '✨', color: '#a855f7', type: 'strike', dmg: 34, cd: 1.3, count: 2, area: 54, desc: 'Multi-point teleport ambush strikes.' },
       acrobatic_darts: { id: 'acrobatic_darts', name: 'Acrobatic Dart Fan', icon: '🗡️', color: '#e9d5ff', type: 'fan', shape: 'dart', dmg: 16, cd: 0.95, count: 3, speed: 560, pierce: 2, desc: 'Throws a nimble spread of blades.' },
       mass_bamf_nova: { id: 'mass_bamf_nova', name: 'Mass Bampf Nova', icon: '🌌', color: '#9333ea', type: 'nova', dmg: 30, cd: 1.55, area: 112, knock: 34, desc: 'Explosive brimstone teleport shockwave.' },
 
       // --- SPIDER-VERSE (Strict Spider-Themed Pool) ---
-      web_shot: { id: 'web_shot', name: 'Web Shot', icon: '🕸️', color: '#f8fafc', type: 'projectile', shape: 'bolt', dmg: 17, cd: 0.72, count: 2, speed: 520, pierce: 1, slow: 2.2, desc: 'Fires sticky web globs that damage and slow foes.' },
+      web_shot: { id: 'web_shot', name: 'Web Shot', icon: '🕸️', color: '#f8fafc', type: 'projectile', shape: 'bolt', dmg: 19, cd: 0.68, count: 2, speed: 540, pierce: 1, slow: 2.2, desc: 'Fires sticky web globs that damage and slow foes.' },
       web_spin: { id: 'web_spin', name: 'Web Spin', icon: '🌀', color: '#f472b6', type: 'orbit', dmg: 16, cd: 0.2, count: 2, area: 76, slow: 1.2, desc: 'Orbiting web-line blades spinning around you.' },
       web_grenade: { id: 'web_grenade', name: 'Web Grenade', icon: '💣', color: '#e2e8f0', type: 'grenade', dmg: 28, cd: 1.45, count: 1, speed: 400, area: 78, slow: 2.8, desc: 'Explosive web snare that slows an entire group.' },
       impact_webbing: { id: 'impact_webbing', name: 'Impact Webbing', icon: '⚪', color: '#cbd5e1', type: 'beam', shape: 'laser', dmg: 28, cd: 1.2, count: 1, speed: 680, pierce: 5, knock: 28, slow: 1.8, desc: 'Heavy piercing web blast with knockback.' },
@@ -1651,7 +1872,7 @@
       // --- BLADE ---
       silver_glaive: { id: 'silver_glaive', name: 'Boomerang Glaive', icon: '🪃', color: '#cbd5e1', type: 'boomerang', shape: 'boomerang', dmg: 27, cd: 1.25, count: 1, speed: 490, desc: 'Piercing spinning glaive that returns to Blade.' },
       garlic_stakes: { id: 'garlic_stakes', name: 'Garlic Stake Volley', icon: '🪵', color: '#fde68a', type: 'projectile', shape: 'dart', dmg: 19, cd: 0.62, count: 2, speed: 560, pierce: 2, desc: 'Rapid silver-tipped stake shots.' },
-      daywalker_katana: { id: 'daywalker_katana', name: 'Daywalker Katana', icon: '⚔️', color: '#ef4444', type: 'slash', dmg: 30, cd: 0.9, area: 86, desc: 'Razor-sharp crimson sword cleave.' },
+      daywalker_katana: { id: 'daywalker_katana', name: 'Daywalker Katana', icon: '⚔️', color: '#ef4444', type: 'sword', dmg: 32, cd: 0.88, area: 98, desc: 'Wide razor-sharp crimson katana cleave.' },
       uv_flashbang: { id: 'uv_flashbang', name: 'UV Flashbang Nova', icon: '☀️', color: '#e0f2fe', type: 'nova', dmg: 27, cd: 1.55, area: 114, slow: 2.0, desc: 'Blinding ultraviolet burst searing nearby foes.' },
       silver_shotgun: { id: 'silver_shotgun', name: 'Silver Shotgun Fan', icon: '🔫', color: '#94a3b8', type: 'fan', shape: 'dart', dmg: 18, cd: 1.05, count: 5, speed: 580, pierce: 1, desc: 'Wide blast of silver buckshot.' },
       bloodlust_orbit: { id: 'bloodlust_orbit', name: 'Bloodlust Blades', icon: '🩸', color: '#dc2626', type: 'orbit', dmg: 17, cd: 0.2, count: 3, area: 74, desc: 'Spinning crimson hunter blades.' },
@@ -1660,7 +1881,7 @@
       hellfire_trail: { id: 'hellfire_trail', name: 'Hellfire Trail', icon: '🔥', color: '#f97316', type: 'trail', dmg: 18, cd: 0.5, area: 48, desc: 'Leaves searing hellfire patches as you move.' },
       penance_whip: { id: 'penance_whip', name: 'Penance Chain Whip', icon: '⛓️', color: '#fb923c', type: 'slash', dmg: 30, cd: 0.95, area: 95, knock: 28, desc: 'Lashes out with a flaming hellfire chain.' },
       brimstone_fireball: { id: 'brimstone_fireball', name: 'Brimstone Fireball', icon: '☄️', color: '#ea580c', type: 'grenade', dmg: 30, cd: 1.35, count: 2, speed: 430, area: 64, desc: 'Launches explosive hellfire orbs.' },
-      hellcycle_charge: { id: 'hellcycle_charge', name: 'Hellcycle Charge', icon: '🏍️', color: '#facc15', type: 'blink', dmg: 34, cd: 1.3, area: 82, desc: 'Blazing charge straight into enemy packs.' },
+      hellcycle_charge: { id: 'hellcycle_charge', name: 'Hellcycle Charge', icon: '🏍️', color: '#facc15', type: 'dash', dmg: 36, cd: 1.4, area: 84, knock: 30, desc: 'Blazing dash rush straight through enemy packs.' },
       vengeance_nova: { id: 'vengeance_nova', name: 'Vengeance Nova', icon: '💀', color: '#f97316', type: 'nova', dmg: 32, cd: 1.6, area: 118, knock: 36, desc: 'Infernal firestorm radiating outward.' },
       damnation_ring: { id: 'damnation_ring', name: 'Damnation Ring', icon: '⭕', color: '#fbbf24', type: 'orbit', dmg: 17, cd: 0.2, count: 3, area: 78, desc: 'Orbiting hellfire skulls.' },
 
@@ -1689,10 +1910,10 @@
       laser_fan: { id: 'laser_fan', name: 'Laser Fan', icon: '🔦', color: '#fbbf24', type: 'fan', shape: 'bolt', dmg: 17, cd: 0.95, count: 4, speed: 600, pierce: 2, desc: 'Wide arc of piercing laser darts.' },
 
       // --- CAPTAIN MARVEL ---
-      photon_burst: { id: 'photon_burst', name: 'Photon Burst', icon: '🌟', color: '#fde047', type: 'projectile', shape: 'bolt', dmg: 28, cd: 1.05, count: 1, speed: 620, pierce: 4, desc: 'Heavy piercing starlight energy blast.' },
+      photon_burst: { id: 'photon_burst', name: 'Photon Burst', icon: '🌟', color: '#fde047', type: 'projectile', shape: 'bolt', dmg: 30, cd: 0.96, count: 1, speed: 640, pierce: 4, desc: 'Heavy piercing starlight energy blast.' },
       binary_beam: { id: 'binary_beam', name: 'Binary Beam', icon: '☀️', color: '#facc15', type: 'beam', shape: 'laser', dmg: 36, cd: 1.25, count: 1, speed: 850, pierce: 99, desc: 'Blinding cosmic beam cutting through swarms.' },
       cosmic_nova: { id: 'cosmic_nova', name: 'Cosmic Nova', icon: '💥', color: '#fb923c', type: 'nova', dmg: 34, cd: 1.55, area: 122, knock: 42, desc: 'Supernova shockwave obliterating nearby foes.' },
-      starlight_dash: { id: 'starlight_dash', name: 'Starlight Dash', icon: '☄️', color: '#fde047', type: 'blink', dmg: 34, cd: 1.25, area: 80, desc: 'Blazing cosmic blitz into enemy clusters.' },
+      starlight_dash: { id: 'starlight_dash', name: 'Starlight Dash', icon: '☄️', color: '#fde047', type: 'dash', dmg: 35, cd: 1.25, area: 84, knock: 32, desc: 'Blazing cosmic dash straight through enemy clusters.' },
       photon_orbit: { id: 'photon_orbit', name: 'Photon Orbit Rings', icon: '💫', color: '#facc15', type: 'orbit', dmg: 18, cd: 0.2, count: 3, area: 80, desc: 'Orbiting binary star spheres.' },
       orbital_plasma: { id: 'orbital_plasma', name: 'Orbital Plasma', icon: '🌠', color: '#38bdf8', type: 'strike', dmg: 38, cd: 1.35, count: 2, area: 58, desc: 'Calls down cosmic plasma strikes.' },
 
@@ -1700,7 +1921,7 @@
       vibranium_claws: { id: 'vibranium_claws', name: 'Vibranium Claws', icon: '🐾', color: '#a855f7', type: 'slash', dmg: 29, cd: 0.82, area: 84, desc: 'Razor-sharp Wakandan vibranium claw slashes.' },
       kinetic_burst: { id: 'kinetic_burst', name: 'Kinetic Pulse Burst', icon: '🟣', color: '#c084fc', type: 'nova', dmg: 32, cd: 1.5, area: 118, knock: 44, desc: 'Releases stored purple kinetic energy in a blast wave.' },
       energy_daggers: { id: 'energy_daggers', name: 'Energy Daggers', icon: '🗡️', color: '#d8b4fe', type: 'fan', shape: 'dart', dmg: 18, cd: 0.92, count: 4, speed: 580, pierce: 2, desc: 'Fires a fan of piercing vibranium energy daggers.' },
-      panther_pounce: { id: 'panther_pounce', name: 'Panther Pounce', icon: '🐆', color: '#9333ea', type: 'blink', dmg: 32, cd: 1.15, area: 76, desc: 'Leaps swiftly onto nearby enemies with a kinetic slam.' },
+      panther_pounce: { id: 'panther_pounce', name: 'Panther Pounce', icon: '🐆', color: '#9333ea', type: 'dash', dmg: 34, cd: 1.25, area: 78, knock: 28, desc: 'Dashes swiftly through nearby enemies with a kinetic slam.' },
       kimoyo_turret: { id: 'kimoyo_turret', name: 'Kimoyo Drone Turret', icon: '🔮', color: '#38bdf8', type: 'turret', dmg: 17, cd: 2.9, desc: 'Deploys a hovering Wakandan Kimoyo defense drone.' },
       wakanda_orbit: { id: 'wakanda_orbit', name: 'Vibranium Spear Orbit', icon: '🌀', color: '#a855f7', type: 'orbit', dmg: 18, cd: 0.2, count: 2, area: 78, desc: 'Orbiting vibranium spears slicing surrounding foes.' },
 
@@ -1713,7 +1934,7 @@
       charged_orbit: { id: 'charged_orbit', name: 'Charged Deck Orbit', icon: '♥️', color: '#ec4899', type: 'orbit', dmg: 17, cd: 0.2, count: 3, area: 76, desc: 'Orbiting glowing playing cards shredding close foes.' },
 
       // --- SPIDER-MAN 2099 ---
-      laser_web: { id: 'laser_web', name: 'Laser Web Beam', icon: '🔴', color: '#ef4444', type: 'beam', shape: 'laser', dmg: 31, cd: 1.12, count: 1, speed: 780, pierce: 99, slow: 1.6, desc: 'Piercing crimson laser-web beam that sears and slows foes.' },
+      laser_web: { id: 'laser_web', name: 'Laser Web Beam', icon: '🔴', color: '#ef4444', type: 'web_tether', count: 4, dmg: 29, cd: 1.12, slow: 2.2, desc: 'Tracking crimson energy-web beam that tethers and slows nearby foes.' },
       talon_slash: { id: 'talon_slash', name: '2099 Talon Slash', icon: '⚔️', color: '#dc2626', type: 'slash', dmg: 30, cd: 0.85, area: 86, desc: 'Vicious futuristic talon cleave slicing nearby threats.' },
       holo_lyla_turret: { id: 'holo_lyla_turret', name: 'Lyla Holo-Turret', icon: '💠', color: '#38bdf8', type: 'turret', dmg: 17, cd: 2.9, desc: 'Projects a Nueva York defense hologram firing plasma webs.' },
       shock_web_grenade: { id: 'shock_web_grenade', name: 'Cyber-Web Grenade', icon: '🕸️', color: '#f87171', type: 'grenade', dmg: 30, cd: 1.4, count: 1, speed: 420, area: 78, slow: 2.6, desc: 'Detonates a high-tech laser web snare.' },
@@ -1752,10 +1973,102 @@
       // --- SILVER SURFER ---
       power_cosmic_beam: { id: 'power_cosmic_beam', name: 'Power Cosmic Beam', icon: '☄️', color: '#e2e8f0', type: 'beam', shape: 'laser', dmg: 36, cd: 1.18, count: 1, speed: 880, pierce: 99, desc: 'Blinding silver cosmic beam vaporizing everything in line.' },
       board_boomerang: { id: 'board_boomerang', name: 'Surfboard Boomerang', icon: '🏄', color: '#f8fafc', type: 'boomerang', shape: 'boomerang', dmg: 32, cd: 1.25, count: 1, speed: 540, desc: 'Sends the cosmic surfboard slicing through crowds and back.' },
-      cosmic_surf_dash: { id: 'cosmic_surf_dash', name: 'Lightspeed Surf Strike', icon: '💫', color: '#38bdf8', type: 'blink', dmg: 34, cd: 1.15, area: 84, desc: 'Flashes into enemy groups with a silver cosmic shock.' },
+      cosmic_surf_dash: { id: 'cosmic_surf_dash', name: 'Lightspeed Surf Strike', icon: '💫', color: '#38bdf8', type: 'dash', dmg: 36, cd: 1.25, area: 86, knock: 32, desc: 'Rushes at lightspeed through enemy groups with a cosmic shock.' },
       silver_nova: { id: 'silver_nova', name: 'Astral Supernova', icon: '🌟', color: '#bae6fd', type: 'nova', dmg: 34, cd: 1.55, area: 124, knock: 42, desc: 'Radiant burst of the Power Cosmic.' },
       astral_orbs: { id: 'astral_orbs', name: 'Silver Cosmic Orbs', icon: '⚪', color: '#cbd5e1', type: 'orbit', dmg: 19, cd: 0.2, count: 3, area: 82, desc: 'Orbiting spheres of liquid silver energy.' },
-      quasar_chain: { id: 'quasar_chain', name: 'Quasar Arc', icon: '⚡', color: '#7dd3fc', type: 'chain', dmg: 26, cd: 1.2, count: 4, desc: 'Silver-blue cosmic lightning arcing between enemies.' }
+      quasar_chain: { id: 'quasar_chain', name: 'Quasar Arc', icon: '⚡', color: '#7dd3fc', type: 'chain', dmg: 26, cd: 1.2, count: 4, desc: 'Silver-blue cosmic lightning arcing between enemies.' },
+
+      // --- VISION ---
+      solar_beam: { id: 'solar_beam', name: 'Solar Mind Beam', icon: '🔆', color: '#facc15', type: 'beam', shape: 'laser', dmg: 35, cd: 1.15, count: 1, speed: 860, pierce: 99, desc: 'Focused Mind Stone solar beam piercing all enemies.' },
+      phase_dash: { id: 'phase_dash', name: 'Intangible Phase Dash', icon: '👻', color: '#4ade80', type: 'dash', dmg: 33, cd: 1.3, area: 82, knock: 28, desc: 'Phases through foes and solidifies in a kinetic burst.' },
+      density_slam: { id: 'density_slam', name: 'Max-Density Nova', icon: '💥', color: '#fde047', type: 'nova', dmg: 34, cd: 1.55, area: 120, knock: 46, desc: 'Super-dense gravity slam crushing nearby enemies.' },
+      solar_orbs: { id: 'solar_orbs', name: 'Solar Gem Orbit', icon: '🟡', color: '#facc15', type: 'orbit', dmg: 18, cd: 0.2, count: 3, area: 78, desc: 'Orbiting solar energy spheres scorching close foes.' },
+      mind_strike: { id: 'mind_strike', name: 'Mind Stone Strike', icon: '✨', color: '#fef08a', type: 'strike', dmg: 39, cd: 1.35, count: 2, area: 60, desc: 'Calls down concentrated solar pillars on enemies.' },
+      synth_bolts: { id: 'synth_bolts', name: 'Synthezoid Pulse', icon: '⚡', color: '#22c55e', type: 'projectile', shape: 'bolt', dmg: 20, cd: 0.6, count: 2, speed: 600, pierce: 2, desc: 'Rapid emerald-gold android energy bolts.' },
+
+      // --- DEADPOOL ---
+      dp_katanas: { id: 'dp_katanas', name: 'Twin Katanas', icon: '⚔️', color: '#ef4444', type: 'sword', dmg: 31, cd: 0.82, area: 96, desc: 'Wide dual-katana mercenary cleave.' },
+      dp_deagles: { id: 'dp_deagles', name: 'Dual Desert Eagles', icon: '🔫', color: '#facc15', type: 'projectile', shape: 'dart', dmg: 19, cd: 0.5, count: 2, speed: 660, pierce: 2, desc: 'Rapid-fire high-caliber mercenary pistols.' },
+      dp_chimichanga: { id: 'dp_chimichanga', name: 'Chimichanga Frag', icon: '💣', color: '#f97316', type: 'grenade', dmg: 36, cd: 1.45, count: 2, speed: 430, area: 76, desc: 'Explosive taco-wrapped frag grenades.' },
+      dp_bodyslide: { id: 'dp_bodyslide', name: 'Bodyslide Teleport', icon: '🌀', color: '#38bdf8', type: 'teleport', dmg: 33, cd: 1.3, area: 82, desc: 'Teleports right onto enemies with a chaotic flash.' },
+      dp_fourthwall: { id: 'dp_fourthwall', name: 'Fourth-Wall Nova', icon: '💢', color: '#dc2626', type: 'nova', dmg: 32, cd: 1.5, area: 118, knock: 42, desc: 'Explosive comic-panel shockwave blasting foes away.' },
+      dp_spin_blades: { id: 'dp_spin_blades', name: 'Katana Whirlwind', icon: '🌪️', color: '#e2e8f0', type: 'orbit', dmg: 18, cd: 0.2, count: 3, area: 78, desc: 'Spinning katanas slicing everything around Wade.' },
+
+      // --- SCARLET WITCH ---
+      chaos_hex: { id: 'chaos_hex', name: 'Chaos Hex Bolts', icon: '🔮', color: '#ef4444', type: 'projectile', shape: 'bolt', dmg: 18, cd: 0.65, count: 2, speed: 590, pierce: 2, slow: 1.4, desc: 'Crimson chaos magic bolts that warp and slow foes.' },
+      reality_nova: { id: 'reality_nova', name: 'Reality Warp Nova', icon: '💥', color: '#dc2626', type: 'nova', dmg: 35, cd: 1.55, area: 126, knock: 40, slow: 2.2, desc: 'Massive scarlet hex wave rewriting nearby threats.' },
+      hex_chain: { id: 'hex_chain', name: 'Crimson Hex Arc', icon: '⚡', color: '#f43f5e', type: 'chain', dmg: 26, cd: 1.18, count: 4, desc: 'Chaotic tendrils of red magic jumping between foes.' },
+      hex_trail: { id: 'hex_trail', name: 'Chaos Rift Trail', icon: '🔥', color: '#b91c1c', type: 'trail', dmg: 19, cd: 0.55, area: 50, slow: 1.8, desc: 'Leaves unstable crimson hex zones behind Wanda.' },
+      chaos_meteor: { id: 'chaos_meteor', name: 'Darkhold Meteor', icon: '☄️', color: '#ef4444', type: 'strike', dmg: 42, cd: 1.4, count: 2, area: 64, desc: 'Drops devastating chaos energy blasts from above.' },
+      hex_orbit: { id: 'hex_orbit', name: 'Scarlet Orbs', icon: '🔴', color: '#fb7185', type: 'orbit', dmg: 18, cd: 0.2, count: 3, area: 80, desc: 'Orbiting spheres of pure chaos magic.' },
+
+      // --- HAWKEYE ---
+      trick_arrow: { id: 'trick_arrow', name: 'Trick Arrow Volley', icon: '🏹', color: '#a855f7', type: 'projectile', shape: 'dart', dmg: 19, cd: 0.64, count: 2, speed: 680, pierce: 2, desc: 'Pinpoint high-velocity trick arrows.' },
+      explosive_arrow: { id: 'explosive_arrow', name: 'Explosive Tip Arrow', icon: '💣', color: '#f97316', type: 'grenade', shape: 'dart', dmg: 34, cd: 1.38, count: 2, speed: 490, area: 72, desc: 'Fires explosive-tipped arrows that blast groups.' },
+      scatter_arrows: { id: 'scatter_arrows', name: 'Scatter Arrow Fan', icon: '🎯', color: '#c084fc', type: 'fan', shape: 'dart', dmg: 18, cd: 0.92, count: 5, speed: 640, pierce: 2, desc: 'Wide spread of razor-tipped carbon arrows.' },
+      sonic_arrow: { id: 'sonic_arrow', name: 'Sonic Arrow Pulse', icon: '📡', color: '#38bdf8', type: 'nova', dmg: 28, cd: 1.45, area: 118, slow: 2.5, knock: 34, desc: 'High-frequency sonic wave stunning nearby foes.' },
+      boomerang_arrow: { id: 'boomerang_arrow', name: 'Boomerang Arrow', icon: '🪃', color: '#e9d5ff', type: 'boomerang', shape: 'boomerang', dmg: 29, cd: 1.25, count: 1, speed: 540, desc: 'Yes, it really comes back every time.' },
+      sky_turret: { id: 'sky_turret', name: 'Auto-Arrow Sentry', icon: '🤖', color: '#a855f7', type: 'turret', dmg: 18, cd: 2.8, desc: 'Deploys a Stark-tech repeating arrow turret.' },
+
+      // --- BLACK WIDOW ---
+      widows_bite: { id: 'widows_bite', name: "Widow's Bite", icon: '⚡', color: '#38bdf8', type: 'chain', dmg: 25, cd: 1.12, count: 4, slow: 2.0, desc: 'Electroshock wrist-stingers arcing across enemies.' },
+      widow_batons: { id: 'widow_batons', name: 'Shock Baton Sweep', icon: '⚔️', color: '#60a5fa', type: 'sword', dmg: 29, cd: 0.8, area: 90, slow: 1.5, desc: 'Fast electrified twin-baton martial arts cleave.' },
+      widow_grapple: { id: 'widow_grapple', name: 'Widow Line Rush', icon: '🪝', color: '#ef4444', type: 'dash', dmg: 32, cd: 1.25, area: 78, knock: 28, desc: 'Grapple-dashes through enemies in an electric burst.' },
+      stinger_fan: { id: 'stinger_fan', name: 'Stinger Dart Fan', icon: '🗡️', color: '#7dd3fc', type: 'fan', shape: 'dart', dmg: 17, cd: 0.9, count: 4, speed: 620, pierce: 2, desc: 'Rapid fan of electrified micro-darts.' },
+      emp_grenade: { id: 'emp_grenade', name: 'EMP Shock Mine', icon: '💣', color: '#38bdf8', type: 'grenade', dmg: 32, cd: 1.45, count: 1, speed: 420, area: 80, slow: 2.6, desc: 'Detonates an electro-shock field slowing foes.' },
+      redroom_turret: { id: 'redroom_turret', name: 'Tactical Drone', icon: '🎯', color: '#ef4444', type: 'turret', dmg: 17, cd: 2.9, desc: 'Deploys a stealth S.H.I.E.L.D. support drone.' },
+
+      // --- JEAN GREY ---
+      phoenix_beam: { id: 'phoenix_beam', name: 'Phoenix Fire Beam', icon: '🔥', color: '#f97316', type: 'beam', shape: 'laser', dmg: 36, cd: 1.18, count: 1, speed: 860, pierce: 99, desc: 'Incinerating cosmic Phoenix beam piercing all foes.' },
+      tk_nova: { id: 'tk_nova', name: 'Telekinetic Wave', icon: '💥', color: '#ec4899', type: 'nova', dmg: 33, cd: 1.48, area: 124, knock: 48, desc: 'Massive psychic blast throwing enemies backward.' },
+      psychic_chain: { id: 'psychic_chain', name: 'Psychic Lance Arc', icon: '⚡', color: '#f472b6', type: 'chain', dmg: 26, cd: 1.2, count: 4, desc: 'Psionic bolts leaping between enemy minds.' },
+      phoenix_dash: { id: 'phoenix_dash', name: 'Phoenix Dive Rush', icon: '🦅', color: '#facc15', type: 'dash', dmg: 36, cd: 1.32, area: 86, knock: 34, desc: 'Blazes forward wrapped in Phoenix fire.' },
+      phoenix_trail: { id: 'phoenix_trail', name: 'Solar Flame Trail', icon: '🔥', color: '#fb923c', type: 'trail', dmg: 19, cd: 0.52, area: 50, desc: 'Leaves searing golden Phoenix flames behind Jean.' },
+      phoenix_orbit: { id: 'phoenix_orbit', name: 'Phoenix Feather Orbit', icon: '🌟', color: '#fde047', type: 'orbit', dmg: 19, cd: 0.2, count: 3, area: 82, desc: 'Orbiting flames of the cosmic Phoenix Force.' },
+
+      // --- MAGNETO ---
+      mag_shrapnel: { id: 'mag_shrapnel', name: 'Magnetic Shrapnel', icon: '🧲', color: '#c084fc', type: 'fan', shape: 'dart', dmg: 19, cd: 0.9, count: 5, speed: 620, pierce: 2, desc: 'Launches a razor storm of magnetized steel shards.' },
+      mag_ricochet: { id: 'mag_ricochet', name: 'Polarity Disk', icon: '💿', color: '#a855f7', type: 'ricochet', shape: 'shield', dmg: 28, cd: 1.1, count: 1, speed: 580, bounces: 4, desc: 'Magnetized metal disk banking between enemies.' },
+      mag_emp_nova: { id: 'mag_emp_nova', name: 'Electromagnetic Nova', icon: '💥', color: '#9333ea', type: 'nova', dmg: 34, cd: 1.5, area: 124, knock: 46, slow: 1.8, desc: 'Repulsive magnetic shockwave crushing foes.' },
+      mag_orbit: { id: 'mag_orbit', name: 'Orbital Steel Ring', icon: '⚙️', color: '#cbd5e1', type: 'orbit', dmg: 19, cd: 0.2, count: 3, area: 82, desc: 'Swirling metal debris shredding anything near.' },
+      mag_beam: { id: 'mag_beam', name: 'Railgun Beam', icon: '🔆', color: '#e9d5ff', type: 'beam', shape: 'laser', dmg: 36, cd: 1.25, count: 1, speed: 880, pierce: 99, desc: 'Hyper-accelerated magnetic railgun blast.' },
+      mag_strike: { id: 'mag_strike', name: 'Iron Pillar Crush', icon: '☄️', color: '#c084fc', type: 'strike', dmg: 40, cd: 1.38, count: 2, area: 62, desc: 'Drops massive magnetized girders onto enemies.' },
+
+      // --- COLOSSUS ---
+      osmium_punch: { id: 'osmium_punch', name: 'Osmium Haymaker', icon: '🥊', color: '#cbd5e1', type: 'slash', dmg: 34, cd: 0.86, area: 94, knock: 44, desc: 'Heavy organic-steel punch sending enemies flying.' },
+      steel_charge: { id: 'steel_charge', name: 'Juggernaut Steel Rush', icon: '🛡️', color: '#94a3b8', type: 'dash', dmg: 38, cd: 1.35, area: 88, knock: 44, desc: 'Unstoppable armored charge plowing through swarms.' },
+      steel_nova: { id: 'steel_nova', name: 'Titanium Shockwave', icon: '💥', color: '#e2e8f0', type: 'nova', dmg: 34, cd: 1.55, area: 122, knock: 50, desc: 'Ground-cracking slam with huge knockback.' },
+      steel_boulder: { id: 'steel_boulder', name: 'Heavy Debris Toss', icon: '🪨', color: '#94a3b8', type: 'grenade', dmg: 38, cd: 1.5, count: 1, speed: 410, area: 82, desc: 'Hurls a massive chunk of concrete that explodes.' },
+      steel_orbit: { id: 'steel_orbit', name: 'Steel Guard Ring', icon: '⚪', color: '#e2e8f0', type: 'orbit', dmg: 19, cd: 0.2, count: 3, area: 80, desc: 'Armored steel shields orbiting Colossus.' },
+      steel_trail: { id: 'steel_trail', name: 'Shattered Earth', icon: '🌋', color: '#ef4444', type: 'trail', dmg: 20, cd: 0.6, area: 50, desc: 'Leaves jagged fractured ground zones behind.' },
+
+      // --- PUNISHER ---
+      punisher_minigun: { id: 'punisher_minigun', name: 'M60 Heavy Repeater', icon: '🔫', color: '#facc15', type: 'projectile', shape: 'bolt', dmg: 14, cd: 0.48, count: 2, speed: 660, pierce: 2, desc: 'Relentless high-fire-rate ballistic barrage.' },
+      punisher_shotgun: { id: 'punisher_shotgun', name: 'Tactical Shotgun', icon: '💥', color: '#f97316', type: 'fan', shape: 'dart', dmg: 20, cd: 0.98, count: 5, speed: 620, pierce: 1, knock: 20, desc: 'Devastating wide buckshot blast.' },
+      punisher_frag: { id: 'punisher_frag', name: 'War-Zone Grenade', icon: '💣', color: '#ef4444', type: 'grenade', dmg: 36, cd: 1.42, count: 2, speed: 430, area: 78, desc: 'High-explosive military fragmentation grenades.' },
+      punisher_sentry: { id: 'punisher_sentry', name: 'Auto-Sentry Gun', icon: '🤖', color: '#94a3b8', type: 'turret', dmg: 19, cd: 2.7, desc: 'Deploys an automated heavy machine-gun turret.' },
+      punisher_sniper: { id: 'punisher_sniper', name: '.50 Cal Piercer', icon: '🎯', color: '#f8fafc', type: 'beam', shape: 'laser', dmg: 38, cd: 1.3, count: 1, speed: 920, pierce: 99, desc: 'Armor-piercing high-caliber sniper round.' },
+      punisher_claymore: { id: 'punisher_claymore', name: 'Claymore Blast', icon: '💢', color: '#f97316', type: 'nova', dmg: 34, cd: 1.5, area: 118, knock: 42, desc: '360-degree shrapnel detonation clearing crowds.' },
+
+      // --- SCARLET SPIDER ---
+      scarlet_stingers: { id: 'scarlet_stingers', name: 'Impact Stinger Fan', icon: '🕸️', color: '#ef4444', type: 'fan', shape: 'dart', dmg: 19, cd: 0.88, count: 4, speed: 600, pierce: 2, slow: 1.8, desc: 'Fires a spread of hardened impact-web darts.' },
+      scarlet_rush: { id: 'scarlet_rush', name: 'Scarlet Web-Rush', icon: '🕷️', color: '#38bdf8', type: 'dash', dmg: 33, cd: 1.25, area: 80, slow: 1.8, desc: 'Slingshots Ben Reilly straight through enemy packs.' },
+
+      // --- NOVA ---
+      nova_beam: { id: 'nova_beam', name: 'Gravimetric Beam', icon: '🔆', color: '#facc15', type: 'beam', shape: 'laser', dmg: 36, cd: 1.15, count: 1, speed: 880, pierce: 99, desc: 'Piercing golden beam of the Nova Force.' },
+      nova_rocket: { id: 'nova_rocket', name: 'Human Rocket Rush', icon: '🚀', color: '#38bdf8', type: 'dash', dmg: 36, cd: 1.22, area: 86, knock: 34, desc: 'Supersonic gravimetric dash smashing through foes.' },
+      nova_pulse: { id: 'nova_pulse', name: 'Gravimetric Nova', icon: '🌟', color: '#fde047', type: 'nova', dmg: 35, cd: 1.5, area: 124, knock: 44, desc: 'Massive golden starburst shockwave.' },
+      nova_bolts: { id: 'nova_bolts', name: 'Worldmind Bolts', icon: '⚡', color: '#38bdf8', type: 'projectile', shape: 'bolt', dmg: 21, cd: 0.56, count: 2, speed: 640, pierce: 2, desc: 'Rapid Xandarian starlight plasma shots.' },
+      nova_chain: { id: 'nova_chain', name: 'Starlight Arc', icon: '🌩️', color: '#facc15', type: 'chain', dmg: 26, cd: 1.18, count: 4, desc: 'Golden Nova Force arcs chaining across swarms.' },
+      nova_orbit: { id: 'nova_orbit', name: 'Centurion Star Orbit', icon: '💫', color: '#fde047', type: 'orbit', dmg: 19, cd: 0.2, count: 3, area: 82, desc: 'Orbiting golden Nova stars guarding Richard Rider.' },
+
+      // --- THANOS ---
+      thanos_blade: { id: 'thanos_blade', name: 'Double-Edged Sword', icon: '⚔️', color: '#facc15', type: 'sword', dmg: 36, cd: 0.88, area: 102, knock: 34, desc: 'Colossal sweeping Uru warblade cleave.' },
+      power_stone_nova: { id: 'power_stone_nova', name: 'Power Stone Nova', icon: '🟣', color: '#a855f7', type: 'nova', dmg: 38, cd: 1.55, area: 128, knock: 50, desc: 'Devastating violet Power Stone shockwave.' },
+      space_stone_blink: { id: 'space_stone_blink', name: 'Space Stone Warp', icon: '🔵', color: '#38bdf8', type: 'teleport', dmg: 36, cd: 1.32, area: 86, desc: 'Tears open a Space Stone portal onto enemies.' },
+      reality_beam: { id: 'reality_beam', name: 'Infinity Gauntlet Beam', icon: '🌈', color: '#f59e0b', type: 'beam', shape: 'laser', dmg: 40, cd: 1.35, count: 1, speed: 880, pierce: 99, desc: 'Channeled six-stone cosmic beam obliterating all.' },
+      moon_strike: { id: 'moon_strike', name: 'Titan Moon Fall', icon: '☄️', color: '#f97316', type: 'strike', dmg: 44, cd: 1.45, count: 2, area: 68, desc: 'Pulls burning moon fragments down onto foes.' },
+      infinity_orbit: { id: 'infinity_orbit', name: 'Infinity Stone Orbit', icon: '💎', color: '#c084fc', type: 'orbit', dmg: 20, cd: 0.2, count: 3, area: 84, desc: 'Orbiting Infinity Stones vaporizing close enemies.' }
     };
 
     const TEAMS = [
@@ -1767,41 +2080,74 @@
       { id: 'cosmic', name: 'Cosmic', color: '#38bdf8' }
     ];
 
+    // 5-Type Combat Chart: Tech > Agility > Mystic > Brawn > Energy > Tech
+    const COMBAT_TYPES = {
+      tech:    { id: 'tech',    name: 'TECH',    icon: '⚙️', color: '#38bdf8', strongAgainst: 'agility', weakAgainst: 'energy' },
+      agility: { id: 'agility', name: 'AGILITY', icon: '⚡', color: '#ec4899', strongAgainst: 'mystic',  weakAgainst: 'tech' },
+      mystic:  { id: 'mystic',  name: 'MYSTIC',  icon: '🔮', color: '#a855f7', strongAgainst: 'brawn',   weakAgainst: 'agility' },
+      brawn:   { id: 'brawn',   name: 'BRAWN',   icon: '💪', color: '#22c55e', strongAgainst: 'energy',  weakAgainst: 'mystic' },
+      energy:  { id: 'energy',  name: 'ENERGY',  icon: '☄️', color: '#f59e0b', strongAgainst: 'tech',    weakAgainst: 'brawn' }
+    };
+
+    function getTypeMultiplier(attackerType, defenderType) {
+      const atk = COMBAT_TYPES[attackerType];
+      if (!atk || !defenderType) return 1.0;
+      if (atk.strongAgainst === defenderType) return 1.3;
+      if (atk.weakAgainst === defenderType) return 0.8;
+      return 1.0;
+    }
+
     const HEROES = [
       // AVENGERS
-      { id: 'ironman', team: 'avengers', name: 'Iron Man', color: '#dc2626', accent: '#facc15', signature: 'repulsor_blast', pool: ['repulsor_blast', 'unibeam_laser', 'micro_missiles', 'arc_pulse_nova', 'jarvis_turret', 'orbital_repulsor'], maxHp: 110, speed: 210, might: 1.1, cooldownMod: 0.92, regen: 0 },
-      { id: 'cap', team: 'avengers', name: 'Captain America', color: '#2563eb', accent: '#ef4444', signature: 'vibranium_shield', pool: ['vibranium_shield', 'shield_bash_wave', 'star_charge', 'tactical_frag', 'ricochet_storm', 'sentinel_orbit'], maxHp: 135, speed: 205, might: 1.05, cooldownMod: 0.95, regen: 0.3 },
-      { id: 'thor', team: 'avengers', name: 'Thor', color: '#1d4ed8', accent: '#93c5fd', signature: 'mjolnir_chain', pool: ['mjolnir_chain', 'hammer_spin', 'thunderclap_nova', 'bifrost_strike', 'stormbreaker_boom', 'godblast_beam'], maxHp: 130, speed: 200, might: 1.2, cooldownMod: 1.0, regen: 0 },
-      { id: 'hulk', team: 'avengers', name: 'Hulk', color: '#16a34a', accent: '#86efac', signature: 'seismic_shockwave', pool: ['seismic_shockwave', 'thunderclap_wave', 'gamma_boulder', 'rage_aura_ring', 'gamma_leap_slam', 'worldbreaker_quake'], maxHp: 180, speed: 185, might: 1.25, cooldownMod: 1.02, regen: 0.5 },
-      { id: 'blackpanther', team: 'avengers', name: 'Black Panther', color: '#1e1b4b', accent: '#a855f7', signature: 'vibranium_claws', pool: ['vibranium_claws', 'kinetic_burst', 'energy_daggers', 'panther_pounce', 'kimoyo_turret', 'wakanda_orbit'], maxHp: 128, speed: 235, might: 1.15, cooldownMod: 0.9, regen: 0.3 },
+      { id: 'ironman', team: 'avengers', type: 'tech', name: 'Iron Man', color: '#dc2626', accent: '#facc15', signature: 'repulsor_blast', pool: ['repulsor_blast', 'unibeam_laser', 'micro_missiles', 'arc_pulse_nova', 'jarvis_turret', 'orbital_repulsor'], maxHp: 110, speed: 210, might: 1.1, cooldownMod: 0.92, regen: 0 },
+      { id: 'cap', team: 'avengers', type: 'brawn', name: 'Captain America', color: '#2563eb', accent: '#ef4444', signature: 'vibranium_shield', pool: ['vibranium_shield', 'shield_bash_wave', 'star_charge', 'tactical_frag', 'ricochet_storm', 'sentinel_orbit'], maxHp: 135, speed: 205, might: 1.05, cooldownMod: 0.95, regen: 0.3 },
+      { id: 'thor', team: 'avengers', type: 'mystic', name: 'Thor', color: '#1d4ed8', accent: '#93c5fd', signature: 'mjolnir_chain', pool: ['mjolnir_chain', 'hammer_spin', 'thunderclap_nova', 'bifrost_strike', 'stormbreaker_boom', 'godblast_beam'], maxHp: 130, speed: 200, might: 1.2, cooldownMod: 1.0, regen: 0 },
+      { id: 'hulk', team: 'avengers', type: 'brawn', name: 'Hulk', color: '#16a34a', accent: '#86efac', signature: 'seismic_shockwave', pool: ['seismic_shockwave', 'thunderclap_wave', 'gamma_boulder', 'rage_aura_ring', 'gamma_leap_slam', 'worldbreaker_quake'], maxHp: 180, speed: 185, might: 1.25, cooldownMod: 1.02, regen: 0.5 },
+      { id: 'blackpanther', team: 'avengers', type: 'tech', name: 'Black Panther', color: '#1e1b4b', accent: '#a855f7', signature: 'vibranium_claws', pool: ['vibranium_claws', 'kinetic_burst', 'energy_daggers', 'panther_pounce', 'kimoyo_turret', 'wakanda_orbit'], maxHp: 128, speed: 235, might: 1.15, cooldownMod: 0.9, regen: 0.3 },
 
       // X-MEN
-      { id: 'wolverine', team: 'xmen', name: 'Wolverine', color: '#eab308', accent: '#1e3a8a', signature: 'adamantium_xslash', pool: ['adamantium_xslash', 'berserker_flurry', 'feral_lunge', 'claw_cyclone', 'bone_spike_fan', 'adrenaline_nova'], maxHp: 130, speed: 220, might: 1.1, cooldownMod: 0.95, regen: 2.0 },
-      { id: 'cyclops', team: 'xmen', name: 'Cyclops', color: '#1e40af', accent: '#ef4444', signature: 'optic_beam', pool: ['optic_beam', 'optic_sweep', 'ricochet_optic', 'concussive_nova', 'visor_overdrive', 'laser_turret'], maxHp: 105, speed: 205, might: 1.15, cooldownMod: 0.92, regen: 0 },
-      { id: 'storm', team: 'xmen', name: 'Storm', color: '#475569', accent: '#e0f2fe', signature: 'sky_lightning', pool: ['sky_lightning', 'gale_tornado', 'blizzard_fan', 'chain_tempest', 'flash_freeze_nova', 'hurricane_trail'], maxHp: 105, speed: 215, might: 1.15, cooldownMod: 0.92, regen: 0 },
-      { id: 'nightcrawler', team: 'xmen', name: 'Nightcrawler', color: '#312e81', accent: '#a855f7', signature: 'bamf_slash', pool: ['bamf_slash', 'twin_cutlass', 'brimstone_trail', 'shadow_blink', 'acrobatic_darts', 'mass_bamf_nova'], maxHp: 100, speed: 238, might: 1.05, cooldownMod: 0.88, regen: 0 },
-      { id: 'gambit', team: 'xmen', name: 'Gambit', color: '#78350f', accent: '#ec4899', signature: 'kinetic_cards', pool: ['kinetic_cards', 'explosive_ace', 'bo_staff_sweep', 'royal_flush_nova', 'ricochet_card', 'charged_orbit'], maxHp: 112, speed: 224, might: 1.15, cooldownMod: 0.9, regen: 0 },
+      { id: 'wolverine', team: 'xmen', type: 'brawn', name: 'Wolverine', color: '#eab308', accent: '#1e3a8a', signature: 'adamantium_xslash', pool: ['adamantium_xslash', 'berserker_flurry', 'feral_lunge', 'claw_cyclone', 'bone_spike_fan', 'adrenaline_nova'], maxHp: 130, speed: 220, might: 1.1, cooldownMod: 0.95, regen: 2.0 },
+      { id: 'cyclops', team: 'xmen', type: 'energy', name: 'Cyclops', color: '#1e40af', accent: '#ef4444', signature: 'optic_beam', pool: ['optic_beam', 'optic_sweep', 'ricochet_optic', 'concussive_nova', 'visor_overdrive', 'laser_turret'], maxHp: 105, speed: 205, might: 1.15, cooldownMod: 0.92, regen: 0 },
+      { id: 'storm', team: 'xmen', type: 'energy', name: 'Storm', color: '#475569', accent: '#e0f2fe', signature: 'sky_lightning', pool: ['sky_lightning', 'gale_tornado', 'blizzard_fan', 'chain_tempest', 'flash_freeze_nova', 'hurricane_trail'], maxHp: 105, speed: 215, might: 1.15, cooldownMod: 0.92, regen: 0 },
+      { id: 'nightcrawler', team: 'xmen', type: 'agility', name: 'Nightcrawler', color: '#312e81', accent: '#a855f7', signature: 'bamf_slash', pool: ['bamf_slash', 'twin_cutlass', 'brimstone_trail', 'shadow_blink', 'acrobatic_darts', 'mass_bamf_nova'], maxHp: 100, speed: 238, might: 1.05, cooldownMod: 0.88, regen: 0 },
+      { id: 'gambit', team: 'xmen', type: 'energy', name: 'Gambit', color: '#78350f', accent: '#ec4899', signature: 'kinetic_cards', pool: ['kinetic_cards', 'explosive_ace', 'bo_staff_sweep', 'royal_flush_nova', 'ricochet_card', 'charged_orbit'], maxHp: 112, speed: 224, might: 1.15, cooldownMod: 0.9, regen: 0 },
 
       // SPIDER-VERSE
-      { id: 'spiderman', team: 'spiderverse', name: 'Spider-Man', color: '#e11d48', accent: '#2563eb', signature: 'web_shot', pool: ['web_shot', 'iron_spider_slash', 'web_spin', 'web_grenade', 'impact_webbing', 'spider_tracer_turret', 'web_zip_strike'], maxHp: 115, speed: 232, might: 1.05, cooldownMod: 0.92, regen: 0.2 },
-      { id: 'miles', team: 'spiderverse', name: 'Miles Morales', color: '#18181b', accent: '#ef4444', signature: 'venom_shock_nova', pool: ['venom_shock_nova', 'venom_bolt', 'web_shot', 'web_spin', 'web_grenade', 'impact_webbing', 'web_zip_strike'], maxHp: 110, speed: 236, might: 1.08, cooldownMod: 0.9, regen: 0 },
-      { id: 'ghostspider', team: 'spiderverse', name: 'Ghost-Spider', color: '#f8fafc', accent: '#ec4899', signature: 'web_spin', pool: ['web_spin', 'rhythmic_shockwave', 'web_shot', 'web_grenade', 'impact_webbing', 'spider_tracer_turret', 'web_zip_strike'], maxHp: 108, speed: 240, might: 1.05, cooldownMod: 0.9, regen: 0 },
-      { id: 'spidey2099', team: 'spiderverse', name: 'Spider-Man 2099', color: '#1e3a8a', accent: '#ef4444', signature: 'laser_web', pool: ['laser_web', 'talon_slash', 'holo_lyla_turret', 'shock_web_grenade', 'web_shot', 'web_spin', 'web_zip_strike'], maxHp: 122, speed: 238, might: 1.16, cooldownMod: 0.9, regen: 0.3 },
-      { id: 'venom', team: 'spiderverse', name: 'Venom', color: '#09090b', accent: '#f8fafc', signature: 'symbiote_tendrils', pool: ['symbiote_tendrils', 'venom_chomper', 'symbiote_spikes', 'tendril_slam', 'symbiote_orbit', 'web_shot', 'web_grenade'], maxHp: 165, speed: 202, might: 1.24, cooldownMod: 0.98, regen: 0.9 },
+      { id: 'spiderman', team: 'spiderverse', type: 'agility', name: 'Spider-Man', color: '#e11d48', accent: '#2563eb', signature: 'web_shot', pool: ['web_shot', 'iron_spider_slash', 'web_spin', 'web_grenade', 'impact_webbing', 'spider_tracer_turret', 'web_zip_strike'], maxHp: 115, speed: 232, might: 1.05, cooldownMod: 0.92, regen: 0.2 },
+      { id: 'miles', team: 'spiderverse', type: 'agility', name: 'Miles Morales', color: '#18181b', accent: '#ef4444', signature: 'venom_shock_nova', pool: ['venom_shock_nova', 'venom_bolt', 'web_shot', 'web_spin', 'web_grenade', 'impact_webbing', 'web_zip_strike'], maxHp: 110, speed: 236, might: 1.08, cooldownMod: 0.9, regen: 0 },
+      { id: 'ghostspider', team: 'spiderverse', type: 'agility', name: 'Ghost-Spider', color: '#f8fafc', accent: '#ec4899', signature: 'web_spin', pool: ['web_spin', 'rhythmic_shockwave', 'web_shot', 'web_grenade', 'impact_webbing', 'spider_tracer_turret', 'web_zip_strike'], maxHp: 108, speed: 240, might: 1.05, cooldownMod: 0.9, regen: 0 },
+      { id: 'spidey2099', team: 'spiderverse', type: 'tech', name: 'Spider-Man 2099', color: '#1e3a8a', accent: '#ef4444', signature: 'laser_web', pool: ['laser_web', 'talon_slash', 'holo_lyla_turret', 'shock_web_grenade', 'web_shot', 'web_spin', 'web_zip_strike'], maxHp: 122, speed: 238, might: 1.16, cooldownMod: 0.9, regen: 0.3 },
+      { id: 'venom', team: 'spiderverse', type: 'brawn', name: 'Venom', color: '#09090b', accent: '#f8fafc', signature: 'symbiote_tendrils', pool: ['symbiote_tendrils', 'venom_chomper', 'symbiote_spikes', 'tendril_slam', 'symbiote_orbit', 'web_shot', 'web_grenade'], maxHp: 165, speed: 202, might: 1.24, cooldownMod: 0.98, regen: 0.9 },
 
       // MIDNIGHT SONS
-      { id: 'blade', team: 'midnightsons', name: 'Blade', color: '#27272a', accent: '#dc2626', signature: 'silver_glaive', pool: ['silver_glaive', 'garlic_stakes', 'daywalker_katana', 'uv_flashbang', 'silver_shotgun', 'bloodlust_orbit'], maxHp: 120, speed: 222, might: 1.15, cooldownMod: 0.94, regen: 0.5 },
-      { id: 'ghostrider', team: 'midnightsons', name: 'Ghost Rider', color: '#c2410c', accent: '#facc15', signature: 'hellfire_trail', pool: ['hellfire_trail', 'penance_whip', 'brimstone_fireball', 'hellcycle_charge', 'vengeance_nova', 'damnation_ring'], maxHp: 135, speed: 225, might: 1.12, cooldownMod: 0.94, regen: 0.3 },
-      { id: 'moonknight', team: 'midnightsons', name: 'Moon Knight', color: '#e2e8f0', accent: '#64748b', signature: 'crescent_fan', pool: ['crescent_fan', 'truncheon_ricochet', 'khonshu_beam', 'ankh_shockwave', 'shadow_cape_slash', 'blood_moon_orbit'], maxHp: 118, speed: 218, might: 1.1, cooldownMod: 0.92, regen: 0.2 },
-      { id: 'daredevil', team: 'midnightsons', name: 'Daredevil', color: '#b91c1c', accent: '#f87171', signature: 'billy_club_ricochet', pool: ['billy_club_ricochet', 'radar_pulse_nova', 'devil_acrobat_strike', 'baton_flurry', 'club_boomerang', 'sense_orbit'], maxHp: 118, speed: 236, might: 1.12, cooldownMod: 0.88, regen: 0.4 },
-      { id: 'drstrange', team: 'midnightsons', name: 'Doctor Strange', color: '#1d4ed8', accent: '#f59e0b', signature: 'eldritch_bolts', pool: ['eldritch_bolts', 'crimson_bands', 'vishanti_beam', 'mirror_orbit', 'astral_strike', 'mystic_chain'], maxHp: 110, speed: 212, might: 1.22, cooldownMod: 0.88, regen: 0.2 },
+      { id: 'blade', team: 'midnightsons', type: 'mystic', name: 'Blade', color: '#27272a', accent: '#dc2626', signature: 'silver_glaive', pool: ['silver_glaive', 'garlic_stakes', 'daywalker_katana', 'uv_flashbang', 'silver_shotgun', 'bloodlust_orbit'], maxHp: 120, speed: 222, might: 1.15, cooldownMod: 0.94, regen: 0.5 },
+      { id: 'ghostrider', team: 'midnightsons', type: 'mystic', name: 'Ghost Rider', color: '#c2410c', accent: '#facc15', signature: 'hellfire_trail', pool: ['hellfire_trail', 'penance_whip', 'brimstone_fireball', 'hellcycle_charge', 'vengeance_nova', 'damnation_ring'], maxHp: 135, speed: 225, might: 1.12, cooldownMod: 0.94, regen: 0.3 },
+      { id: 'moonknight', team: 'midnightsons', type: 'mystic', name: 'Moon Knight', color: '#e2e8f0', accent: '#64748b', signature: 'crescent_fan', pool: ['crescent_fan', 'truncheon_ricochet', 'khonshu_beam', 'ankh_shockwave', 'shadow_cape_slash', 'blood_moon_orbit'], maxHp: 118, speed: 218, might: 1.1, cooldownMod: 0.92, regen: 0.2 },
+      { id: 'daredevil', team: 'midnightsons', type: 'agility', name: 'Daredevil', color: '#b91c1c', accent: '#f87171', signature: 'billy_club_ricochet', pool: ['billy_club_ricochet', 'radar_pulse_nova', 'devil_acrobat_strike', 'baton_flurry', 'club_boomerang', 'sense_orbit'], maxHp: 118, speed: 236, might: 1.12, cooldownMod: 0.88, regen: 0.4 },
+      { id: 'drstrange', team: 'midnightsons', type: 'mystic', name: 'Doctor Strange', color: '#1d4ed8', accent: '#f59e0b', signature: 'eldritch_bolts', pool: ['eldritch_bolts', 'crimson_bands', 'vishanti_beam', 'mirror_orbit', 'astral_strike', 'mystic_chain'], maxHp: 110, speed: 212, might: 1.22, cooldownMod: 0.88, regen: 0.2 },
 
       // COSMIC
-      { id: 'starlord', team: 'cosmic', name: 'Star-Lord', color: '#991b1b', accent: '#38bdf8', signature: 'element_blasters', pool: ['element_blasters', 'gravity_mine', 'plasma_ricochet', 'jetboot_trail', 'quad_blaster_fan', 'milano_strike'], maxHp: 112, speed: 218, might: 1.08, cooldownMod: 0.9, regen: 0 },
-      { id: 'rocket', team: 'cosmic', name: 'Rocket', color: '#78350f', accent: '#34d399', signature: 'auto_turret', pool: ['auto_turret', 'hadron_enforcer', 'cluster_bomb', 'plasma_repeater', 'shock_trap_ring', 'laser_fan'], maxHp: 98, speed: 222, might: 1.12, cooldownMod: 0.86, regen: 0 },
-      { id: 'captmarvel', team: 'cosmic', name: 'Captain Marvel', color: '#1d4ed8', accent: '#fde047', signature: 'photon_burst', pool: ['photon_burst', 'binary_beam', 'cosmic_nova', 'starlight_dash', 'photon_orbit', 'orbital_plasma'], maxHp: 138, speed: 224, might: 1.2, cooldownMod: 0.92, regen: 0.3 },
-      { id: 'groot', team: 'cosmic', name: 'Groot', color: '#78350f', accent: '#22c55e', signature: 'vine_lash', pool: ['vine_lash', 'root_snare_nova', 'spore_trail', 'flora_orbit', 'branch_boulder', 'canopy_strike'], maxHp: 175, speed: 188, might: 1.18, cooldownMod: 0.98, regen: 1.2 },
-      { id: 'silversurfer', team: 'cosmic', name: 'Silver Surfer', color: '#cbd5e1', accent: '#38bdf8', signature: 'power_cosmic_beam', pool: ['power_cosmic_beam', 'board_boomerang', 'cosmic_surf_dash', 'silver_nova', 'astral_orbs', 'quasar_chain'], maxHp: 125, speed: 248, might: 1.22, cooldownMod: 0.88, regen: 0.4 }
+      { id: 'starlord', team: 'cosmic', type: 'tech', name: 'Star-Lord', color: '#991b1b', accent: '#38bdf8', signature: 'element_blasters', pool: ['element_blasters', 'gravity_mine', 'plasma_ricochet', 'jetboot_trail', 'quad_blaster_fan', 'milano_strike'], maxHp: 112, speed: 218, might: 1.08, cooldownMod: 0.9, regen: 0 },
+      { id: 'rocket', team: 'cosmic', type: 'tech', name: 'Rocket', color: '#78350f', accent: '#34d399', signature: 'auto_turret', pool: ['auto_turret', 'hadron_enforcer', 'cluster_bomb', 'plasma_repeater', 'shock_trap_ring', 'laser_fan'], maxHp: 98, speed: 222, might: 1.12, cooldownMod: 0.86, regen: 0 },
+      { id: 'captmarvel', team: 'cosmic', type: 'energy', name: 'Captain Marvel', color: '#1d4ed8', accent: '#fde047', signature: 'photon_burst', pool: ['photon_burst', 'binary_beam', 'cosmic_nova', 'starlight_dash', 'photon_orbit', 'orbital_plasma'], maxHp: 138, speed: 224, might: 1.2, cooldownMod: 0.92, regen: 0.3 },
+      { id: 'groot', team: 'cosmic', type: 'brawn', name: 'Groot', color: '#78350f', accent: '#22c55e', signature: 'vine_lash', pool: ['vine_lash', 'root_snare_nova', 'spore_trail', 'flora_orbit', 'branch_boulder', 'canopy_strike'], maxHp: 175, speed: 188, might: 1.18, cooldownMod: 0.98, regen: 1.2 },
+      { id: 'silversurfer', team: 'cosmic', type: 'energy', name: 'Silver Surfer', color: '#cbd5e1', accent: '#38bdf8', signature: 'power_cosmic_beam', pool: ['power_cosmic_beam', 'board_boomerang', 'cosmic_surf_dash', 'silver_nova', 'astral_orbs', 'quasar_chain'], maxHp: 125, speed: 248, might: 1.22, cooldownMod: 0.88, regen: 0.4 },
+
+      // VERSION 3.8 EXPANSION HEROES (+12 NEW HEROES)
+      { id: 'vision', team: 'avengers', type: 'tech', name: 'Vision', color: '#15803d', accent: '#facc15', signature: 'solar_beam', pool: ['solar_beam', 'phase_dash', 'density_slam', 'solar_orbs', 'mind_strike', 'synth_bolts'], maxHp: 132, speed: 222, might: 1.18, cooldownMod: 0.9, regen: 0.5 },
+      { id: 'scarletwitch', team: 'avengers', type: 'mystic', name: 'Scarlet Witch', color: '#b91c1c', accent: '#f43f5e', signature: 'chaos_hex', pool: ['chaos_hex', 'reality_nova', 'hex_chain', 'hex_trail', 'chaos_meteor', 'hex_orbit'], maxHp: 106, speed: 215, might: 1.25, cooldownMod: 0.88, regen: 0.2 },
+      { id: 'hawkeye', team: 'avengers', type: 'agility', name: 'Hawkeye', color: '#6b21a8', accent: '#c084fc', signature: 'trick_arrow', pool: ['trick_arrow', 'explosive_arrow', 'scatter_arrows', 'sonic_arrow', 'boomerang_arrow', 'sky_turret'], maxHp: 108, speed: 228, might: 1.14, cooldownMod: 0.88, regen: 0.1 },
+      { id: 'blackwidow', team: 'avengers', type: 'agility', name: 'Black Widow', color: '#18181b', accent: '#38bdf8', signature: 'widows_bite', pool: ['widows_bite', 'widow_batons', 'widow_grapple', 'stinger_fan', 'emp_grenade', 'redroom_turret'], maxHp: 112, speed: 240, might: 1.12, cooldownMod: 0.86, regen: 0.3 },
+
+      { id: 'deadpool', team: 'xmen', type: 'agility', name: 'Deadpool', color: '#dc2626', accent: '#18181b', signature: 'dp_katanas', pool: ['dp_katanas', 'dp_deagles', 'dp_chimichanga', 'dp_bodyslide', 'dp_fourthwall', 'dp_spin_blades'], maxHp: 132, speed: 230, might: 1.16, cooldownMod: 0.88, regen: 2.2 },
+      { id: 'jeangrey', team: 'xmen', type: 'energy', name: 'Jean Grey', color: '#dc2626', accent: '#facc15', signature: 'phoenix_beam', pool: ['phoenix_beam', 'tk_nova', 'psychic_chain', 'phoenix_dash', 'phoenix_trail', 'phoenix_orbit'], maxHp: 112, speed: 222, might: 1.24, cooldownMod: 0.9, regen: 0.6 },
+      { id: 'magneto', team: 'xmen', type: 'energy', name: 'Magneto', color: '#991b1b', accent: '#a855f7', signature: 'mag_shrapnel', pool: ['mag_shrapnel', 'mag_ricochet', 'mag_emp_nova', 'mag_orbit', 'mag_beam', 'mag_strike'], maxHp: 128, speed: 210, might: 1.22, cooldownMod: 0.9, regen: 0.2 },
+      { id: 'colossus', team: 'xmen', type: 'brawn', name: 'Colossus', color: '#cbd5e1', accent: '#ef4444', signature: 'osmium_punch', pool: ['osmium_punch', 'steel_charge', 'steel_nova', 'steel_boulder', 'steel_orbit', 'steel_trail'], maxHp: 185, speed: 188, might: 1.22, cooldownMod: 0.98, regen: 0.6 },
+
+      { id: 'scarletspider', team: 'spiderverse', type: 'agility', name: 'Scarlet Spider', color: '#dc2626', accent: '#38bdf8', signature: 'scarlet_stingers', pool: ['scarlet_stingers', 'scarlet_rush', 'impact_webbing', 'web_shot', 'web_grenade', 'web_spin'], maxHp: 118, speed: 238, might: 1.14, cooldownMod: 0.89, regen: 0.3 },
+      { id: 'punisher', team: 'midnightsons', type: 'tech', name: 'Punisher', color: '#18181b', accent: '#f8fafc', signature: 'punisher_minigun', pool: ['punisher_minigun', 'punisher_shotgun', 'punisher_frag', 'punisher_sentry', 'punisher_sniper', 'punisher_claymore'], maxHp: 126, speed: 212, might: 1.18, cooldownMod: 0.9, regen: 0.2 },
+      { id: 'nova', team: 'cosmic', type: 'energy', name: 'Nova', color: '#1e3a8a', accent: '#facc15', signature: 'nova_beam', pool: ['nova_beam', 'nova_rocket', 'nova_pulse', 'nova_bolts', 'nova_chain', 'nova_orbit'], maxHp: 130, speed: 242, might: 1.2, cooldownMod: 0.88, regen: 0.4 },
+      { id: 'thanos', team: 'cosmic', type: 'brawn', name: 'Thanos', color: '#7e22ce', accent: '#facc15', signature: 'thanos_blade', pool: ['thanos_blade', 'power_stone_nova', 'space_stone_blink', 'reality_beam', 'moon_strike', 'infinity_orbit'], maxHp: 185, speed: 192, might: 1.24, cooldownMod: 0.98, regen: 0.5 }
     ];
 
     // 11 Universal Marvel Passive Items (Phase 2 Expanded Pool)
@@ -1820,21 +2166,21 @@
     };
 
     const FACTIONS = [
-      { id: 'hydra', name: 'Hydra Soldiers', shortName: 'HYDRA', color: '#22c55e', accent: '#facc15', desc: 'Disciplined marching squads advancing in formation.', baseHp: 32, speed: 84, damage: 10, radius: 14, xpValue: 12, spawnRate: 1.0, behavior: 'march' },
-      { id: 'aim', name: 'A.I.M. Hazmat Troopers', shortName: 'A.I.M.', color: '#facc15', accent: '#18181b', desc: 'Stop at range and fire telegraphed energy bolts.', baseHp: 28, speed: 80, damage: 9, radius: 14, xpValue: 15, spawnRate: 0.9, behavior: 'ranged' },
-      { id: 'ultron', name: 'Ultron Drones', shortName: 'ULTRON', color: '#cbd5e1', accent: '#ef4444', desc: 'Fast, fragile high-speed robotic swarms.', baseHp: 18, speed: 126, damage: 8, radius: 12, xpValue: 9, spawnRate: 1.45, behavior: 'swarm' },
-      { id: 'symbiote', name: 'Symbiote Hounds', shortName: 'SYMBIOTES', color: '#3b0764', accent: '#c084fc', desc: 'Erratic high-speed dashers that lunge at you.', baseHp: 26, speed: 96, damage: 12, radius: 13, xpValue: 14, spawnRate: 1.05, behavior: 'dash' },
-      { id: 'sentinel', name: 'Sentinel Mk V', shortName: 'SENTINELS', color: '#9333ea', accent: '#ec4899', desc: 'Large, armored high-HP bruisers.', baseHp: 98, speed: 62, damage: 18, radius: 24, xpValue: 42, spawnRate: 0.48, behavior: 'bruiser' }
+      { id: 'hydra', type: 'brawn', name: 'Hydra Assault Corps', shortName: 'HYDRA', meleeName: 'Hydra Trooper', rangedName: 'Hydra Gunner', color: '#22c55e', accent: '#facc15', projColor: '#4ade80', desc: 'Brawn • Marching troopers backed by plasma gunners.', baseHp: 32, speed: 84, damage: 10, radius: 14, xpValue: 12, spawnRate: 1.0, behavior: 'march' },
+      { id: 'hand', type: 'mystic', name: 'The Hand Syndicate', shortName: 'THE HAND', meleeName: 'Hand Ninja', rangedName: 'Hand Sorcerer', color: '#dc2626', accent: '#a855f7', projColor: '#c084fc', desc: 'Mystic • Shadow ninjas & eldritch sorcerers.', baseHp: 28, speed: 94, damage: 11, radius: 13, xpValue: 15, spawnRate: 1.0, behavior: 'dash' },
+      { id: 'ultron', type: 'energy', name: 'Ultron Legion', shortName: 'ULTRON', meleeName: 'Ultron Drone', rangedName: 'Ultron Blaster', color: '#cbd5e1', accent: '#ef4444', projColor: '#f87171', desc: 'Energy • Fast robotic swarms with repulsor units.', baseHp: 19, speed: 126, damage: 8, radius: 12, xpValue: 10, spawnRate: 1.4, behavior: 'swarm' },
+      { id: 'symbiote', type: 'agility', name: 'Symbiote Hive', shortName: 'SYMBIOTES', meleeName: 'Symbiote Hound', rangedName: 'Symbiote Spitter', color: '#3b0764', accent: '#ec4899', projColor: '#f472b6', desc: 'Agility • Lunging hounds and acid-spitting brood.', baseHp: 26, speed: 98, damage: 12, radius: 13, xpValue: 14, spawnRate: 1.05, behavior: 'dash' },
+      { id: 'sentinel', type: 'tech', name: 'Sentinel Division', shortName: 'SENTINELS', meleeName: 'Sentinel Bruiser', rangedName: 'Sentinel Marksman', color: '#38bdf8', accent: '#ec4899', projColor: '#38bdf8', desc: 'Tech • Armored mutant-hunters with plasma cannons.', baseHp: 94, speed: 64, damage: 18, radius: 24, xpValue: 42, spawnRate: 0.52, behavior: 'bruiser' }
     ];
 
     // 6 Major Marvel Bosses (Phase 2)
     const BOSSES = [
-      { id: 'redskull', name: 'Red Skull', title: 'Hydra Supreme', color: '#dc2626', accent: '#38bdf8', baseHp: 1100, speed: 78, damage: 20, radius: 34 },
-      { id: 'modok', name: 'M.O.D.O.K.', title: 'A.I.M. Mental Organism', color: '#facc15', accent: '#a855f7', baseHp: 1250, speed: 70, damage: 22, radius: 38 },
-      { id: 'ultron', name: 'Ultron', title: 'Age of Extinction', color: '#cbd5e1', accent: '#ef4444', baseHp: 1350, speed: 92, damage: 22, radius: 34 },
-      { id: 'goblin', name: 'Green Goblin', title: 'Osborn Menace', color: '#22c55e', accent: '#f97316', baseHp: 1050, speed: 122, damage: 19, radius: 32 },
-      { id: 'magneto', name: 'Magneto', title: 'Master of Magnetism', color: '#991b1b', accent: '#c084fc', baseHp: 1300, speed: 84, damage: 21, radius: 34 },
-      { id: 'doom', name: 'Doctor Doom', title: 'Sovereign of Latveria', color: '#15803d', accent: '#38bdf8', baseHp: 1450, speed: 82, damage: 24, radius: 36 }
+      { id: 'redskull', type: 'brawn', name: 'Red Skull', title: 'Hydra Supreme', color: '#dc2626', accent: '#38bdf8', baseHp: 1100, speed: 78, damage: 20, radius: 34 },
+      { id: 'modok', type: 'tech', name: 'M.O.D.O.K.', title: 'A.I.M. Mental Organism', color: '#facc15', accent: '#a855f7', baseHp: 1250, speed: 70, damage: 22, radius: 38 },
+      { id: 'ultron', type: 'energy', name: 'Ultron', title: 'Age of Extinction', color: '#cbd5e1', accent: '#ef4444', baseHp: 1350, speed: 92, damage: 22, radius: 34 },
+      { id: 'goblin', type: 'agility', name: 'Green Goblin', title: 'Osborn Menace', color: '#22c55e', accent: '#f97316', baseHp: 1050, speed: 122, damage: 19, radius: 32 },
+      { id: 'magneto', type: 'energy', name: 'Magneto', title: 'Master of Magnetism', color: '#991b1b', accent: '#c084fc', baseHp: 1300, speed: 84, damage: 21, radius: 34 },
+      { id: 'doom', type: 'mystic', name: 'Doctor Doom', title: 'Sovereign of Latveria', color: '#15803d', accent: '#38bdf8', baseHp: 1450, speed: 82, damage: 24, radius: 36 }
     ];
 
     // 6 Richly Detailed Procedural Marvel Biomes (Phase 2.5)
@@ -1923,6 +2269,7 @@
     function getObstacleInCell(cx, cy) {
       const key = `${cx},${cy}`;
       if (state.obstacleCache.has(key)) return state.obstacleCache.get(key);
+      if (state.obstacleCache.size > 1400) state.obstacleCache.clear();
       const hOcc = hash2D(cx, cy, 131);
       if (hOcc > 0.50) { state.obstacleCache.set(key, null); return null; }
 
@@ -2045,6 +2392,7 @@
     }
 
     function spawnObstacleSparks(x, y, color) {
+      if (state.particles.length > 140) return;
       for (let k = 0; k < 4; k++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 50 + Math.random() * 90;
@@ -2062,7 +2410,7 @@
       '4x4_dulr': { cols: 4, rows: 4, dirRow: { down: 0, up: 1, left: 2, right: 3 }, cycle: [0, 1, 2, 3], idleCol: 0 }
     };
 
-    const spriteStore = { builtInHeroes: {}, builtInHeroesAlt: {}, customHeroes: {}, enemies: {}, bosses: {} };
+    const spriteStore = { builtInHeroes: {}, builtInHeroesTiers: {}, customHeroes: {}, enemies: {}, bosses: {} };
 
     const HERO_PALETTES = {
       ironman:      { skin: '#facc15', head: '#dc2626', body: '#dc2626', trim: '#facc15', legs: '#b91c1c', boots: '#facc15', eye: '#38bdf8', chest: '#38bdf8', back: '#7dd3fc' },
@@ -2084,14 +2432,27 @@
       captmarvel:   { skin: '#f5c29b', head: '#fde047', body: '#1d4ed8', trim: '#dc2626', legs: '#1d4ed8', boots: '#dc2626', sash: '#facc15', star: '#facc15' },
       blackpanther: { skin: '#18181b', head: '#0f172a', body: '#18181b', trim: '#a855f7', legs: '#0f172a', boots: '#334155', eye: '#e9d5ff', chest: '#c084fc', cowl: '#0f172a', claws: true },
       gambit:       { skin: '#f5c29b', head: '#78350f', body: '#db2777', trim: '#1e293b', legs: '#1e293b', boots: '#0f172a', cape: '#78350f', redEyes: true },
-      spidey2099:   { skin: '#1e3a8a', head: '#1e3a8a', body: '#1e3a8a', trim: '#dc2626', legs: '#1e3a8a', boots: '#dc2626', spideyEyes: '#ef4444', chest: '#dc2626', cape: '#b91c1c' },
+      spidey2099:   { skin: '#1e3a8a', head: '#1e3a8a', body: '#1e3a8a', trim: '#1e3a8a', legs: '#1e3a8a', boots: '#1e3a8a', spideyEyes: '#ef4444', chest: '#ef4444' },
       venom:        { skin: '#09090b', head: '#09090b', body: '#09090b', trim: '#18181b', legs: '#09090b', boots: '#09090b', broad: true, spideyEyes: '#ffffff', chest: '#ffffff', spiderBack: '#ffffff' },
       daredevil:    { skin: '#f5c29b', head: '#b91c1c', body: '#b91c1c', trim: '#7f1d1d', legs: '#991b1b', boots: '#7f1d1d', eye: '#ef4444', chest: '#ef4444', cowl: '#dc2626' },
       drstrange:    { skin: '#f5c29b', head: '#1e293b', body: '#1d4ed8', trim: '#f59e0b', legs: '#1e3a8a', boots: '#0f172a', cape: '#dc2626', chest: '#22c55e' },
       groot:        { skin: '#78350f', head: '#78350f', body: '#78350f', trim: '#22c55e', legs: '#451a03', boots: '#451a03', broad: true, eye: '#facc15', chest: '#16a34a' },
-      silversurfer: { skin: '#e2e8f0', head: '#f8fafc', body: '#cbd5e1', trim: '#f8fafc', legs: '#cbd5e1', boots: '#94a3b8', eye: '#38bdf8', chest: '#e0f2fe' }
+      silversurfer: { skin: '#e2e8f0', head: '#f8fafc', body: '#cbd5e1', trim: '#f8fafc', legs: '#cbd5e1', boots: '#94a3b8', eye: '#38bdf8', chest: '#e0f2fe' },
+      vision:       { skin: '#dc2626', head: '#15803d', body: '#15803d', trim: '#facc15', legs: '#166534', boots: '#facc15', cape: '#facc15', eye: '#fde047', chest: '#facc15' },
+      scarletwitch: { skin: '#f5c29b', head: '#78350f', body: '#b91c1c', trim: '#dc2626', legs: '#991b1b', boots: '#7f1d1d', cape: '#991b1b', longHair: '#78350f', eye: '#ef4444' },
+      hawkeye:      { skin: '#f5c29b', head: '#6b21a8', body: '#581c87', trim: '#a855f7', legs: '#3b0764', boots: '#581c87', cowl: '#7e22ce' },
+      blackwidow:   { skin: '#f5c29b', head: '#ea580c', body: '#18181b', trim: '#facc15', legs: '#09090b', boots: '#18181b', longHair: '#ea580c', chest: '#dc2626' },
+      deadpool:     { skin: '#dc2626', head: '#dc2626', body: '#dc2626', trim: '#18181b', legs: '#b91c1c', boots: '#18181b', spideyEyes: '#ffffff', eyeRim: '#09090b', katana: true },
+      jeangrey:     { skin: '#f5c29b', head: '#ea580c', body: '#15803d', trim: '#facc15', legs: '#166534', boots: '#facc15', longHair: '#ea580c', eye: '#facc15', chest: '#facc15' },
+      magneto:      { skin: '#f5c29b', head: '#dc2626', body: '#991b1b', trim: '#7e22ce', legs: '#7e22ce', boots: '#991b1b', cape: '#7e22ce', eye: '#ffffff' },
+      colossus:     { skin: '#cbd5e1', head: '#18181b', body: '#dc2626', trim: '#facc15', legs: '#cbd5e1', boots: '#dc2626', broad: true, eye: '#ffffff' },
+      scarletspider:{ skin: '#dc2626', head: '#dc2626', body: '#2563eb', trim: '#dc2626', legs: '#dc2626', boots: '#b91c1c', spideyEyes: '#ffffff', eyeRim: '#09090b', chest: '#09090b', spiderBack: '#09090b' },
+      punisher:     { skin: '#f5c29b', head: '#09090b', body: '#18181b', trim: '#ffffff', legs: '#1e293b', boots: '#09090b', chest: '#ffffff' },
+      nova:         { skin: '#f5c29b', head: '#facc15', body: '#1e3a8a', trim: '#facc15', legs: '#1e3a8a', boots: '#facc15', chest: '#facc15', eye: '#38bdf8' },
+      thanos:       { skin: '#9333ea', head: '#facc15', body: '#1e3a8a', trim: '#facc15', legs: '#1e3a8a', boots: '#facc15', broad: true, eye: '#38bdf8', chest: '#facc15' }
     };
 
+    // Tier 1 (Lv 10) Alternate Outfits
     const HERO_ALT_OUTFITS = {
       ironman:      { name: 'Silver Centurion', accent: '#e2e8f0', palette: { skin: '#cbd5e1', head: '#dc2626', body: '#e2e8f0', trim: '#dc2626', legs: '#dc2626', boots: '#e2e8f0', eye: '#38bdf8', chest: '#38bdf8', back: '#7dd3fc' } },
       cap:          { name: 'Stealth Nomad', accent: '#94a3b8', palette: { skin: '#f5c29b', head: '#0f172a', body: '#1e293b', trim: '#94a3b8', legs: '#0f172a', boots: '#334155', eye: '#e2e8f0', chest: '#cbd5e1', shield: true } },
@@ -2117,119 +2478,633 @@
       rocket:       { name: 'Ravager Uniform', accent: '#dc2626', palette: { skin: '#78350f', head: '#92400e', body: '#991b1b', trim: '#facc15', legs: '#1e293b', boots: '#78350f', small: true, raccoon: true } },
       captmarvel:   { name: 'Binary Cosmic', accent: '#f97316', palette: { skin: '#fde047', head: '#f97316', body: '#dc2626', trim: '#fde047', legs: '#b91c1c', boots: '#f97316', sash: '#ffffff', star: '#ffffff' } },
       groot:        { name: 'King Groot', accent: '#facc15', palette: { skin: '#451a03', head: '#451a03', body: '#451a03', trim: '#facc15', legs: '#271104', boots: '#271104', broad: true, eye: '#fde047', chest: '#4ade80' } },
-      silversurfer: { name: 'Surfer Black', accent: '#a855f7', palette: { skin: '#334155', head: '#1e293b', body: '#0f172a', trim: '#a855f7', legs: '#0f172a', boots: '#1e293b', eye: '#c084fc', chest: '#a855f7' } }
+      silversurfer: { name: 'Surfer Black', accent: '#a855f7', palette: { skin: '#334155', head: '#1e293b', body: '#0f172a', trim: '#a855f7', legs: '#0f172a', boots: '#1e293b', eye: '#c084fc', chest: '#a855f7' } },
+      vision:       { name: 'White Vision', accent: '#f8fafc', palette: { skin: '#f8fafc', head: '#e2e8f0', body: '#f8fafc', trim: '#cbd5e1', legs: '#e2e8f0', boots: '#cbd5e1', cape: '#f1f5f9', eye: '#38bdf8', chest: '#38bdf8' } },
+      scarletwitch: { name: 'Multiverse Darkhold', accent: '#7f1d1d', palette: { skin: '#f5c29b', head: '#451a03', body: '#7f1d1d', trim: '#18181b', legs: '#450a0a', boots: '#09090b', cape: '#450a0a', longHair: '#451a03', eye: '#ff2a2a' } },
+      hawkeye:      { name: 'Ronin Stealth', accent: '#facc15', palette: { skin: '#f5c29b', head: '#09090b', body: '#18181b', trim: '#facc15', legs: '#09090b', boots: '#18181b', cowl: '#09090b', katana: true } },
+      blackwidow:   { name: 'Snow Suit White', accent: '#f8fafc', palette: { skin: '#f5c29b', head: '#ea580c', body: '#f8fafc', trim: '#94a3b8', legs: '#e2e8f0', boots: '#334155', longHair: '#ea580c', chest: '#dc2626' } },
+      deadpool:     { name: 'X-Force Gray', accent: '#cbd5e1', palette: { skin: '#64748b', head: '#64748b', body: '#64748b', trim: '#09090b', legs: '#475569', boots: '#09090b', spideyEyes: '#ef4444', eyeRim: '#09090b', katana: true } },
+      jeangrey:     { name: 'Dark Phoenix', accent: '#ef4444', palette: { skin: '#f5c29b', head: '#f97316', body: '#dc2626', trim: '#facc15', legs: '#b91c1c', boots: '#facc15', longHair: '#f97316', eye: '#fde047', chest: '#fde047' } },
+      magneto:      { name: 'Marvel Now White', accent: '#f8fafc', palette: { skin: '#f5c29b', head: '#f8fafc', body: '#f8fafc', trim: '#94a3b8', legs: '#e2e8f0', boots: '#cbd5e1', cape: '#e2e8f0', eye: '#38bdf8' } },
+      colossus:     { name: 'Juggernaut Avatar', accent: '#991b1b', palette: { skin: '#cbd5e1', head: '#7f1d1d', body: '#991b1b', trim: '#facc15', legs: '#7f1d1d', boots: '#450a0a', broad: true, eye: '#ef4444' } },
+      scarletspider:{ name: 'Kaine Parker', accent: '#ef4444', palette: { skin: '#dc2626', head: '#dc2626', body: '#09090b', trim: '#dc2626', legs: '#09090b', boots: '#dc2626', spideyEyes: '#ef4444', eyeRim: '#09090b', chest: '#dc2626' } },
+      punisher:     { name: 'War Machine Armor', accent: '#94a3b8', palette: { skin: '#cbd5e1', head: '#334155', body: '#1e293b', trim: '#f8fafc', legs: '#334155', boots: '#0f172a', eye: '#ef4444', chest: '#ffffff' } },
+      nova:         { name: 'Sam Alexander Black', accent: '#38bdf8', palette: { skin: '#f5c29b', head: '#09090b', body: '#1e3a8a', trim: '#facc15', legs: '#0f172a', boots: '#facc15', chest: '#38bdf8', eye: '#38bdf8' } },
+      thanos:       { name: 'Endgame Warlord', accent: '#eab308', palette: { skin: '#7e22ce', head: '#ca8a04', body: '#eab308', trim: '#334155', legs: '#ca8a04', boots: '#78350f', broad: true, eye: '#fde047', chest: '#facc15' } }
     };
+
+    // Tier 2 (Lv 50) & Tier 3 (Lv 100) Mastery Outfits
+    const HERO_TIER_OUTFITS = {
+      ironman: [
+        { name: 'Superior Endo-Sym', accent: '#7dd3fc', palette: { skin: '#e2e8f0', head: '#f8fafc', body: '#e2e8f0', trim: '#38bdf8', legs: '#cbd5e1', boots: '#38bdf8', eye: '#38bdf8', chest: '#38bdf8', back: '#7dd3fc' } },
+        { name: 'Godkiller Gold', accent: '#fde047', palette: { skin: '#fef08a', head: '#eab308', body: '#facc15', trim: '#18181b', legs: '#ca8a04', boots: '#18181b', eye: '#38bdf8', chest: '#ffffff', back: '#fef08a' } }
+      ],
+      cap: [
+        { name: 'US Agent Black', accent: '#ef4444', palette: { skin: '#f5c29b', head: '#09090b', body: '#18181b', trim: '#dc2626', legs: '#09090b', boots: '#dc2626', eye: '#ffffff', chest: '#ffffff', shield: true } },
+        { name: 'Worthy Mjolnir', accent: '#38bdf8', palette: { skin: '#f5c29b', head: '#1e3a8a', body: '#1e3a8a', trim: '#38bdf8', legs: '#0f172a', boots: '#dc2626', eye: '#7dd3fc', chest: '#7dd3fc', shield: true, hammer: true } }
+      ],
+      thor: [
+        { name: 'Unworthy Odinson', accent: '#f59e0b', palette: { skin: '#f5c29b', head: '#eab308', body: '#18181b', trim: '#78350f', legs: '#09090b', boots: '#451a03', cape: '#7f1d1d', hammer: true } },
+        { name: 'Rune King Thor', accent: '#fde047', palette: { skin: '#f5c29b', head: '#fef08a', body: '#0f172a', trim: '#facc15', legs: '#1e293b', boots: '#facc15', cape: '#38bdf8', helm: '#facc15', eye: '#38bdf8', hammer: true } }
+      ],
+      hulk: [
+        { name: 'Joe Fixit Gray', accent: '#94a3b8', palette: { skin: '#94a3b8', head: '#1e293b', body: '#64748b', trim: '#cbd5e1', legs: '#1e293b', boots: '#0f172a', broad: true } },
+        { name: 'Worldbreaker', accent: '#4ade80', palette: { skin: '#4ade80', head: '#166534', body: '#22c55e', trim: '#fde047', legs: '#14532d', boots: '#facc15', broad: true, eye: '#fef08a', chest: '#86efac' } }
+      ],
+      blackpanther: [
+        { name: 'Vibranium Kinetic', accent: '#c084fc', palette: { skin: '#0f172a', head: '#1e1b4b', body: '#1e1b4b', trim: '#c084fc', legs: '#0f172a', boots: '#a855f7', eye: '#e9d5ff', chest: '#d8b4fe', cowl: '#1e1b4b', claws: true } },
+        { name: 'King of the Dead', accent: '#fde047', palette: { skin: '#09090b', head: '#09090b', body: '#09090b', trim: '#facc15', legs: '#09090b', boots: '#facc15', cape: '#7e22ce', eye: '#fde047', chest: '#facc15', cowl: '#09090b', claws: true } }
+      ],
+      wolverine: [
+        { name: 'Classic Brown & Tan', accent: '#d97706', palette: { skin: '#f5c29b', head: '#92400e', body: '#d97706', trim: '#78350f', legs: '#92400e', boots: '#78350f', cowl: '#78350f', claws: true } },
+        { name: 'Old Man Logan', accent: '#e2e8f0', palette: { skin: '#f5c29b', head: '#e2e8f0', body: '#451a03', trim: '#1e293b', legs: '#1e3a8a', boots: '#0f172a', cape: '#78350f', claws: true } }
+      ],
+      cyclops: [
+        { name: 'Revolutionary Red', accent: '#ef4444', palette: { skin: '#f5c29b', head: '#09090b', body: '#18181b', trim: '#ef4444', legs: '#09090b', boots: '#dc2626', visor: '#ff2a2a' } },
+        { name: 'Dark Phoenix Visor', accent: '#facc15', palette: { skin: '#f5c29b', head: '#7f1d1d', body: '#991b1b', trim: '#fde047', legs: '#7f1d1d', boots: '#facc15', visor: '#fef08a', chest: '#facc15' } }
+      ],
+      storm: [
+        { name: 'Punk Mohawk', accent: '#a855f7', palette: { skin: '#8d5524', head: '#f8fafc', body: '#09090b', trim: '#a855f7', legs: '#18181b', boots: '#09090b', eye: '#e0f2fe' } },
+        { name: 'Goddess of Thunder', accent: '#38bdf8', palette: { skin: '#8d5524', head: '#f8fafc', body: '#1e3a8a', trim: '#facc15', legs: '#1e293b', boots: '#facc15', cape: '#38bdf8', longHair: '#f8fafc', eye: '#7dd3fc', hammer: true } }
+      ],
+      nightcrawler: [
+        { name: 'Swashbuckler Pirate', accent: '#38bdf8', palette: { skin: '#4338ca', head: '#1e1b4b', body: '#f8fafc', trim: '#dc2626', legs: '#1e293b', boots: '#78350f', tail: '#4338ca' } },
+        { name: 'Brimstone Demon', accent: '#c084fc', palette: { skin: '#581c87', head: '#09090b', body: '#1e1b4b', trim: '#c084fc', legs: '#09090b', boots: '#a855f7', redEyes: true, tail: '#7e22ce' } }
+      ],
+      gambit: [
+        { name: 'New Sun Kinetic', accent: '#f472b6', palette: { skin: '#f5c29b', head: '#78350f', body: '#ec4899', trim: '#fde047', legs: '#db2777', boots: '#facc15', cape: '#be185d', redEyes: true } },
+        { name: 'Hellfire Gala Suit', accent: '#facc15', palette: { skin: '#f5c29b', head: '#78350f', body: '#f8fafc', trim: '#ec4899', legs: '#1e293b', boots: '#0f172a', cape: '#db2777', redEyes: true } }
+      ],
+      spiderman: [
+        { name: 'Iron Spider Armor', accent: '#facc15', palette: { skin: '#dc2626', head: '#dc2626', body: '#dc2626', trim: '#facc15', legs: '#b91c1c', boots: '#facc15', spideyEyes: '#fde047', chest: '#facc15', spiderBack: '#facc15' } },
+        { name: 'Cosmic Captain Universe', accent: '#38bdf8', palette: { skin: '#0f172a', head: '#0f172a', body: '#0f172a', trim: '#38bdf8', legs: '#f8fafc', boots: '#38bdf8', spideyEyes: '#38bdf8', chest: '#ffffff', spiderBack: '#7dd3fc' } }
+      ],
+      miles: [
+        { name: 'Leap of Faith Hoodie', accent: '#ef4444', palette: { skin: '#18181b', head: '#18181b', body: '#dc2626', trim: '#1e3a8a', legs: '#18181b', boots: '#ef4444', spideyEyes: '#ffffff', eyeRim: '#ef4444' } },
+        { name: 'Bodega Venom Glow', accent: '#fde047', palette: { skin: '#09090b', head: '#09090b', body: '#18181b', trim: '#facc15', legs: '#09090b', boots: '#facc15', spideyEyes: '#fde047', eyeRim: '#facc15' } }
+      ],
+      ghostspider: [
+        { name: 'Spider-Verse Neon', accent: '#22d3ee', palette: { skin: '#f8fafc', head: '#f8fafc', body: '#f8fafc', trim: '#22d3ee', legs: '#0f172a', boots: '#ec4899', hoodPink: '#22d3ee', spideyEyes: '#ec4899' } },
+        { name: 'Cosmic Ghost-Spider', accent: '#facc15', palette: { skin: '#1e1b4b', head: '#1e1b4b', body: '#312e81', trim: '#facc15', legs: '#0f172a', boots: '#38bdf8', hoodPink: '#f472b6', spideyEyes: '#fde047' } }
+      ],
+      spidey2099: [
+        { name: 'Across Spider-Verse', accent: '#ef4444', palette: { skin: '#0f172a', head: '#1e3a8a', body: '#0f172a', trim: '#ef4444', legs: '#1e3a8a', boots: '#ef4444', spideyEyes: '#ff2a2a', chest: '#ef4444', cape: '#ef4444' } },
+        { name: 'Cyber Holo-Suit', accent: '#38bdf8', palette: { skin: '#0f172a', head: '#0284c7', body: '#0f172a', trim: '#38bdf8', legs: '#0369a1', boots: '#38bdf8', spideyEyes: '#7dd3fc', chest: '#38bdf8', cape: '#38bdf8' } }
+      ],
+      venom: [
+        { name: 'Agent Venom Tactical', accent: '#94a3b8', palette: { skin: '#18181b', head: '#18181b', body: '#27272a', trim: '#f8fafc', legs: '#18181b', boots: '#09090b', spideyEyes: '#ffffff', chest: '#ffffff' } },
+        { name: 'King in Black', accent: '#ef4444', palette: { skin: '#09090b', head: '#09090b', body: '#09090b', trim: '#dc2626', legs: '#09090b', boots: '#dc2626', broad: true, spideyEyes: '#ef4444', chest: '#ef4444', spiderBack: '#dc2626' } }
+      ],
+      blade: [
+        { name: 'Bloodline Trench', accent: '#dc2626', palette: { skin: '#6b3e26', head: '#09090b', body: '#7f1d1d', trim: '#e2e8f0', legs: '#18181b', boots: '#09090b', cape: '#450a0a', shades: '#09090b', katana: true } },
+        { name: 'Boy Thing Vampire Lord', accent: '#ef4444', palette: { skin: '#6b3e26', head: '#09090b', body: '#09090b', trim: '#ef4444', legs: '#09090b', boots: '#dc2626', cape: '#991b1b', redEyes: true, katana: true } }
+      ],
+      ghostrider: [
+        { name: '2099 Cyber Rider', accent: '#ec4899', palette: { skin: '#ec4899', head: '#f472b6', body: '#1e1b4b', trim: '#38bdf8', legs: '#0f172a', boots: '#ec4899', flameSkull: true, eye: '#0ea5e9' } },
+        { name: 'Cosmic Ghost Rider', accent: '#facc15', palette: { skin: '#f97316', head: '#fde047', body: '#1e1b4b', trim: '#facc15', legs: '#0f172a', boots: '#facc15', cape: '#dc2626', flameSkull: true } }
+      ],
+      moonknight: [
+        { name: 'Fist of Khonshu Black', accent: '#cbd5e1', palette: { skin: '#09090b', head: '#f8fafc', body: '#09090b', trim: '#f8fafc', legs: '#09090b', boots: '#f8fafc', cape: '#f8fafc', crescent: true } },
+        { name: 'Blood Moon Avatar', accent: '#ef4444', palette: { skin: '#09090b', head: '#fee2e2', body: '#7f1d1d', trim: '#f8fafc', legs: '#450a0a', boots: '#dc2626', cape: '#991b1b', redEyes: true, crescent: true } }
+      ],
+      daredevil: [
+        { name: 'Classic Yellow & Red', accent: '#facc15', palette: { skin: '#f5c29b', head: '#eab308', body: '#eab308', trim: '#dc2626', legs: '#dc2626', boots: '#dc2626', eye: '#dc2626', chest: '#dc2626', cowl: '#eab308' } },
+        { name: 'King of the Hand', accent: '#f8fafc', palette: { skin: '#f5c29b', head: '#f8fafc', body: '#f8fafc', trim: '#dc2626', legs: '#e2e8f0', boots: '#dc2626', cape: '#dc2626', eye: '#ef4444', cowl: '#f8fafc' } }
+      ],
+      drstrange: [
+        { name: 'Astral Projection', accent: '#38bdf8', palette: { skin: '#bae6fd', head: '#38bdf8', body: '#0284c7', trim: '#e0f2fe', legs: '#0369a1', boots: '#0284c7', cape: '#7dd3fc', chest: '#ffffff', eye: '#ffffff' } },
+        { name: 'Strange Supreme', accent: '#a855f7', palette: { skin: '#f5c29b', head: '#1e1b4b', body: '#3b0764', trim: '#facc15', legs: '#1e1b4b', boots: '#09090b', cape: '#581c87', chest: '#c084fc', eye: '#e9d5ff' } }
+      ],
+      starlord: [
+        { name: 'Master of the Sun', accent: '#fde047', palette: { skin: '#f5c29b', head: '#eab308', body: '#f8fafc', trim: '#facc15', legs: '#1e3a8a', boots: '#facc15', cape: '#f59e0b', eye: '#fde047' } },
+        { name: 'Nova Corps Outlaw', accent: '#38bdf8', palette: { skin: '#94a3b8', head: '#facc15', body: '#1e3a8a', trim: '#facc15', legs: '#1e3a8a', boots: '#facc15', eye: '#38bdf8', chest: '#38bdf8' } }
+      ],
+      rocket: [
+        { name: 'Guardians Blue Suit', accent: '#38bdf8', palette: { skin: '#78350f', head: '#92400e', body: '#1d4ed8', trim: '#dc2626', legs: '#1e3a8a', boots: '#78350f', small: true, raccoon: true } },
+        { name: 'Symbiote Rocket', accent: '#f8fafc', palette: { skin: '#09090b', head: '#18181b', body: '#09090b', trim: '#f8fafc', legs: '#09090b', boots: '#18181b', small: true, raccoon: true, spideyEyes: '#ffffff' } }
+      ],
+      captmarvel: [
+        { name: 'Classic Ms. Marvel', accent: '#facc15', palette: { skin: '#f5c29b', head: '#fde047', body: '#09090b', trim: '#facc15', legs: '#09090b', boots: '#09090b', sash: '#dc2626', star: '#facc15' } },
+        { name: 'Kree Starforce Green', accent: '#22c55e', palette: { skin: '#f5c29b', head: '#fde047', body: '#15803d', trim: '#cbd5e1', legs: '#14532d', boots: '#0f172a', star: '#4ade80' } }
+      ],
+      groot: [
+        { name: 'Sakura Blossom', accent: '#f472b6', palette: { skin: '#78350f', head: '#f472b6', body: '#78350f', trim: '#f472b6', legs: '#451a03', boots: '#451a03', broad: true, eye: '#fde047', chest: '#f9a8d4' } },
+        { name: 'Guardians Armored', accent: '#38bdf8', palette: { skin: '#78350f', head: '#78350f', body: '#1e3a8a', trim: '#dc2626', legs: '#1e293b', boots: '#451a03', broad: true, eye: '#38bdf8', chest: '#22c55e' } }
+      ],
+      silversurfer: [
+        { name: 'Golden Herald', accent: '#facc15', palette: { skin: '#fde047', head: '#fef08a', body: '#eab308', trim: '#fef08a', legs: '#ca8a04', boots: '#eab308', eye: '#ffffff', chest: '#fef08a' } },
+        { name: 'Fallen One Cosmic', accent: '#38bdf8', palette: { skin: '#0f172a', head: '#09090b', body: '#0f172a', trim: '#38bdf8', legs: '#09090b', boots: '#38bdf8', eye: '#7dd3fc', chest: '#38bdf8' } }
+      ],
+      vision: [
+        { name: 'Age of Ultron', accent: '#22c55e', palette: { skin: '#b91c1c', head: '#166534', body: '#15803d', trim: '#94a3b8', legs: '#1e293b', boots: '#475569', cape: '#eab308', eye: '#fde047', chest: '#facc15' } },
+        { name: 'Infinity Ultron', accent: '#facc15', palette: { skin: '#dc2626', head: '#cbd5e1', body: '#334155', trim: '#facc15', legs: '#1e293b', boots: '#facc15', cape: '#dc2626', eye: '#facc15', chest: '#a855f7' } }
+      ],
+      scarletwitch: [
+        { name: 'Classic 90s Gypsy', accent: '#ec4899', palette: { skin: '#f5c29b', head: '#78350f', body: '#db2777', trim: '#ef4444', legs: '#ec4899', boots: '#dc2626', cape: '#dc2626', longHair: '#78350f', eye: '#f43f5e' } },
+        { name: 'House of M Empress', accent: '#fde047', palette: { skin: '#f5c29b', head: '#78350f', body: '#991b1b', trim: '#facc15', legs: '#7f1d1d', boots: '#facc15', cape: '#dc2626', longHair: '#78350f', eye: '#fde047' } }
+      ],
+      hawkeye: [
+        { name: 'Ultimate Tactical', accent: '#38bdf8', palette: { skin: '#f5c29b', head: '#78350f', body: '#1e293b', trim: '#dc2626', legs: '#0f172a', boots: '#18181b', shades: '#dc2626' } },
+        { name: 'Old Man Hawkeye', accent: '#cbd5e1', palette: { skin: '#f5c29b', head: '#e2e8f0', body: '#581c87', trim: '#cbd5e1', legs: '#1e293b', boots: '#09090b', cape: '#3b0764' } }
+      ],
+      blackwidow: [
+        { name: 'Gray 80s Spy', accent: '#94a3b8', palette: { skin: '#f5c29b', head: '#ea580c', body: '#475569', trim: '#cbd5e1', legs: '#334155', boots: '#1e293b', longHair: '#ea580c', chest: '#ef4444' } },
+        { name: 'Infinity Gold', accent: '#facc15', palette: { skin: '#f5c29b', head: '#fde047', body: '#14532d', trim: '#facc15', legs: '#09090b', boots: '#18181b', longHair: '#fde047', chest: '#38bdf8' } }
+      ],
+      deadpool: [
+        { name: 'X-Men Trainee', accent: '#facc15', palette: { skin: '#dc2626', head: '#dc2626', body: '#1e3a8a', trim: '#facc15', legs: '#1e3a8a', boots: '#facc15', spideyEyes: '#ffffff', eyeRim: '#09090b', katana: true } },
+        { name: 'Golden Chimichanga', accent: '#fde047', palette: { skin: '#facc15', head: '#eab308', body: '#facc15', trim: '#09090b', legs: '#ca8a04', boots: '#09090b', spideyEyes: '#ffffff', eyeRim: '#09090b', katana: true } }
+      ],
+      jeangrey: [
+        { name: '90s Jim Lee Blue/Gold', accent: '#38bdf8', palette: { skin: '#f5c29b', head: '#ea580c', body: '#facc15', trim: '#2563eb', legs: '#2563eb', boots: '#facc15', longHair: '#ea580c', eye: '#38bdf8' } },
+        { name: 'White Phoenix Crown', accent: '#f8fafc', palette: { skin: '#f5c29b', head: '#f97316', body: '#f8fafc', trim: '#facc15', legs: '#f1f5f9', boots: '#facc15', longHair: '#f97316', eye: '#fde047', chest: '#facc15' } }
+      ],
+      magneto: [
+        { name: 'X-Men 97 Purple', accent: '#a855f7', palette: { skin: '#f5c29b', head: '#e2e8f0', body: '#7e22ce', trim: '#18181b', legs: '#581c87', boots: '#09090b', cape: '#7e22ce', longHair: '#e2e8f0' } },
+        { name: 'House of M King', accent: '#facc15', palette: { skin: '#f5c29b', head: '#dc2626', body: '#b91c1c', trim: '#facc15', legs: '#7f1d1d', boots: '#facc15', cape: '#991b1b', eye: '#fde047' } }
+      ],
+      colossus: [
+        { name: 'Phoenix Five Steel', accent: '#f97316', palette: { skin: '#cbd5e1', head: '#dc2626', body: '#b91c1c', trim: '#facc15', legs: '#991b1b', boots: '#facc15', broad: true, eye: '#fde047' } },
+        { name: 'Age of Apocalypse', accent: '#38bdf8', palette: { skin: '#94a3b8', head: '#dc2626', body: '#1e293b', trim: '#dc2626', legs: '#0f172a', boots: '#dc2626', broad: true, eye: '#38bdf8' } }
+      ],
+      scarletspider: [
+        { name: 'Sensational Ben', accent: '#2563eb', palette: { skin: '#dc2626', head: '#dc2626', body: '#dc2626', trim: '#2563eb', legs: '#2563eb', boots: '#dc2626', spideyEyes: '#ffffff', eyeRim: '#09090b', chest: '#09090b' } },
+        { name: 'Chasm Dark Web', accent: '#22c55e', palette: { skin: '#581c87', head: '#581c87', body: '#3b0764', trim: '#22c55e', legs: '#1e1b4b', boots: '#22c55e', spideyEyes: '#4ade80', eyeRim: '#09090b', chest: '#4ade80' } }
+      ],
+      punisher: [
+        { name: '2099 Cyber Punisher', accent: '#38bdf8', palette: { skin: '#f5c29b', head: '#0f172a', body: '#1e293b', trim: '#38bdf8', legs: '#0f172a', boots: '#38bdf8', chest: '#38bdf8', eye: '#ef4444' } },
+        { name: 'Cosmic Skull', accent: '#f97316', palette: { skin: '#f97316', head: '#fde047', body: '#09090b', trim: '#facc15', legs: '#09090b', boots: '#f97316', flameSkull: true, chest: '#ffffff' } }
+      ],
+      nova: [
+        { name: 'Annihilation Centurion', accent: '#facc15', palette: { skin: '#f5c29b', head: '#eab308', body: '#0f172a', trim: '#facc15', legs: '#1e293b', boots: '#eab308', chest: '#facc15', eye: '#fde047' } },
+        { name: 'Darkhawk Cosmic', accent: '#a855f7', palette: { skin: '#94a3b8', head: '#334155', body: '#1e1b4b', trim: '#a855f7', legs: '#0f172a', boots: '#a855f7', chest: '#c084fc', eye: '#ef4444' } }
+      ],
+      thanos: [
+        { name: 'Infinity Farmer', accent: '#4ade80', palette: { skin: '#9333ea', head: '#9333ea', body: '#78350f', trim: '#a16207', legs: '#451a03', boots: '#271104', broad: true, eye: '#38bdf8' } },
+        { name: 'King Thanos', accent: '#f8fafc', palette: { skin: '#7e22ce', head: '#f8fafc', body: '#09090b', trim: '#facc15', legs: '#18181b', boots: '#facc15', cape: '#7f1d1d', broad: true, eye: '#ef4444', chest: '#facc15' } }
+      ]
+    };
+
+    function getHeroOutfitList(heroId) {
+      const t1 = HERO_ALT_OUTFITS[heroId];
+      const extra = HERO_TIER_OUTFITS[heroId] || [];
+      return [
+        t1 ? Object.assign({ tier: 1, reqLevel: OUTFIT_TIER_LEVELS[0] }, t1) : { tier: 1, reqLevel: OUTFIT_TIER_LEVELS[0], name: 'Alt Suit', accent: '#38bdf8', palette: HERO_PALETTES[heroId] },
+        extra[0] ? Object.assign({ tier: 2, reqLevel: OUTFIT_TIER_LEVELS[1] }, extra[0]) : { tier: 2, reqLevel: OUTFIT_TIER_LEVELS[1], name: 'Elite Suit', accent: '#a855f7', palette: HERO_PALETTES[heroId] },
+        extra[1] ? Object.assign({ tier: 3, reqLevel: OUTFIT_TIER_LEVELS[2] }, extra[1]) : { tier: 3, reqLevel: OUTFIT_TIER_LEVELS[2], name: 'Mastery Suit', accent: '#facc15', palette: HERO_PALETTES[heroId] }
+      ];
+    }
+
+    function getHeroOutfitByTier(heroId, tier) {
+      if (!tier || tier <= 0) return null;
+      const list = getHeroOutfitList(heroId);
+      return list[tier - 1] || null;
+    }
 
     function px(c, ox, oy, x, y, w, h, color) { c.fillStyle = color; c.fillRect(ox + x, oy + y, w, h); }
 
-    function drawHeroPixelFrame(c, heroId, ox, oy, dir, step, paletteOverride) {
+    // Adds a crisp 1px pure-black retro-RPG outline around all solid pixels in a sprite frame
+    function applyPixelOutline(frameCanvas, outlineColor) {
+      const w = frameCanvas.width, h = frameCanvas.height;
+      const fc = frameCanvas.getContext('2d');
+      const img = fc.getImageData(0, 0, w, h);
+      const data = img.data;
+      const copy = new Uint8ClampedArray(data);
+      const oc = outlineColor || [5, 7, 12, 255];
+
+      const isSolid = (x, y) => {
+        if (x < 0 || y < 0 || x >= w || y >= h) return false;
+        return copy[(y * w + x) * 4 + 3] > 200;
+      };
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          if (copy[idx + 3] > 200) continue;
+          if (isSolid(x - 1, y) || isSolid(x + 1, y) || isSolid(x, y - 1) || isSolid(x, y + 1)) {
+            data[idx] = oc[0];
+            data[idx + 1] = oc[1];
+            data[idx + 2] = oc[2];
+            data[idx + 3] = oc[3];
+          }
+        }
+      }
+      fc.putImageData(img, 0, 0);
+    }
+
+    // Chibi Retro-RPG 24x24 Hero Pixel Renderer (Upgrades all 25 heroes & 75 multi-tier outfits)
+    function drawHeroPixelFrame(sheetCtx, heroId, ox, oy, dir, step, paletteOverride) {
       const P = paletteOverride || HERO_PALETTES[heroId] || HERO_PALETTES.ironman;
       const bob = step === 1 ? 0 : -1;
       const legL = step === 0 ? 1 : (step === 2 ? -1 : 0);
       const legR = step === 2 ? 1 : (step === 0 ? -1 : 0);
       const armSwing = step === 0 ? -1 : (step === 2 ? 1 : 0);
-      px(c, ox, oy, 4, 14, 8, 2, 'rgba(0,0,0,0.35)');
-      const y0 = bob + (P.small ? 2 : 0);
-      const bx = P.broad ? 3 : 4;
-      const bw = P.broad ? 10 : 8;
-      if (P.cape && dir !== 'up') px(c, ox, oy, bx - 1, 6 + y0, bw + 2, 7, P.cape);
-      if (dir === 'down' || dir === 'up') {
-        px(c, ox, oy, 5, 11 + y0 + (legL > 0 ? 1 : 0), 2, 3, P.legs);
-        px(c, ox, oy, 9, 11 + y0 + (legR > 0 ? 1 : 0), 2, 3, P.legs);
-        px(c, ox, oy, 5, 13 + y0 + (legL > 0 ? 1 : 0), 2, 1, P.boots);
-        px(c, ox, oy, 9, 13 + y0 + (legR > 0 ? 1 : 0), 2, 1, P.boots);
-      } else {
-        px(c, ox, oy, 6 + legL, 11 + y0, 3, 3, P.legs);
-        px(c, ox, oy, 7 + legR, 11 + y0, 3, 3, P.legs);
-        px(c, ox, oy, 6 + legL, 13 + y0, 3, 1, P.boots);
+      const isBroad = !!P.broad;
+      const isSmall = !!P.small;
+
+      // Ground shadow (drawn directly on sheet so it stays soft and un-outlined)
+      px(sheetCtx, ox, oy, isBroad ? 4 : 6, 21, isBroad ? 16 : 12, 2, 'rgba(0,0,0,0.4)');
+
+      const buf = document.createElement('canvas');
+      buf.width = 24; buf.height = 24;
+      const c = buf.getContext('2d');
+      c.imageSmoothingEnabled = false;
+
+      const y0 = bob + (isSmall ? 2 : 0);
+      const capeSway = step === 0 ? -1 : (step === 2 ? 1 : 0);
+
+      // Chibi proportions: large rounded head + compact torso + stubby angled arms
+      const bx = isBroad ? 6 : 8;
+      const bw = isBroad ? 12 : 8;
+      const by = isBroad ? 10 + y0 : 12 + y0;
+      const bh = isBroad ? 7 : 5;
+
+      // 1. BACK CAPE / TRENCHCOAT / HIGH COLLAR LAYER
+      if (P.cape && dir !== 'up') {
+        px(c, 0, 0, bx - 2 + capeSway, by, bw + 4, bh + 4, P.cape);
+        px(c, 0, 0, bx - 2 + capeSway, by + bh + 2, bw + 4, 2, 'rgba(0,0,0,0.28)');
       }
-      px(c, ox, oy, bx, 6 + y0, bw, 5, P.body);
+      if (heroId === 'drstrange') {
+        // Iconic flared Sorcerer Supreme high collar behind head
+        px(c, 0, 0, 4, 6 + y0, 3, 6, P.cape || '#dc2626');
+        px(c, 0, 0, 17, 6 + y0, 3, 6, P.cape || '#dc2626');
+        px(c, 0, 0, 3, 5 + y0, 2, 3, P.trim || '#facc15');
+        px(c, 0, 0, 19, 5 + y0, 2, 3, P.trim || '#facc15');
+      }
+
+      // 2. CHUBBY CHIBI LEGS & BOOTS
+      const legY = by + bh;
+      if (dir === 'down' || dir === 'up') {
+        const lx1 = isBroad ? 7 : 8;
+        const lx2 = isBroad ? 14 : 13;
+        const lw = 3;
+        px(c, 0, 0, lx1, legY + (legL > 0 ? 1 : 0), lw, 3, P.legs);
+        px(c, 0, 0, lx2, legY + (legR > 0 ? 1 : 0), lw, 3, P.legs);
+        px(c, 0, 0, lx1, legY + 2 + (legL > 0 ? 1 : 0), lw, 2, P.boots);
+        px(c, 0, 0, lx2, legY + 2 + (legR > 0 ? 1 : 0), lw, 2, P.boots);
+        // Inner leg dark crease
+        px(c, 0, 0, 11, legY, 2, 3, '#05070c');
+      } else {
+        px(c, 0, 0, 9 + legL, legY, 3, 3, P.legs);
+        px(c, 0, 0, 12 + legR, legY, 3, 3, P.legs);
+        px(c, 0, 0, 9 + legL, legY + 2, 3, 2, P.boots);
+        px(c, 0, 0, 12 + legR, legY + 2, 3, 2, P.boots);
+      }
+
+      // 3. COMPACT TORSO & HERO COSTUME EMBLEMS
+      px(c, 0, 0, bx, by, bw, bh, P.body);
+      px(c, 0, 0, bx, by + bh - 1, bw, 1, 'rgba(0,0,0,0.25)'); // Bottom shading
+
       if (dir === 'down') {
-        px(c, ox, oy, bx + 1, 7 + y0, bw - 2, 2, P.trim);
-        if (P.chest) px(c, ox, oy, 7, 7 + y0, 2, 2, P.chest);
-        if (P.star) px(c, ox, oy, 7, 7 + y0, 2, 2, P.star);
-        if (P.sash) px(c, ox, oy, bx, 10 + y0, bw, 1, P.sash);
-        if (P.crescent) px(c, ox, oy, 7, 7 + y0, 2, 2, '#94a3b8');
-      } else if (dir === 'up') {
-        if (P.cape) px(c, ox, oy, bx - 1, 6 + y0, bw + 2, 8, P.cape);
-        if (P.back) { px(c, ox, oy, 5, 8 + y0, 2, 2, P.back); px(c, ox, oy, 9, 8 + y0, 2, 2, P.back); }
-        if (P.spiderBack) px(c, ox, oy, 7, 7 + y0, 2, 3, P.spiderBack);
-        if (P.katana) {
-          px(c, ox, oy, 5, 6 + y0, 1, 1, '#e2e8f0'); px(c, ox, oy, 6, 7 + y0, 1, 1, '#e2e8f0');
-          px(c, ox, oy, 7, 8 + y0, 1, 1, '#e2e8f0'); px(c, ox, oy, 8, 9 + y0, 1, 1, '#e2e8f0');
-          px(c, ox, oy, 9, 10 + y0, 1, 1, '#e2e8f0');
+        if (heroId === 'ironman') {
+          px(c, 0, 0, bx + 1, by + 1, bw - 2, 2, P.trim);
+          px(c, 0, 0, 11, by + 1, 2, 2, P.chest || '#38bdf8');
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, P.trim);
+        } else if (heroId === 'cap') {
+          px(c, 0, 0, 11, by + 1, 2, 2, '#ffffff');
+          px(c, 0, 0, bx, by + 3, bw, 2, '#ffffff');
+          px(c, 0, 0, bx + 2, by + 3, 2, 2, '#dc2626');
+          px(c, 0, 0, bx + 5, by + 3, 2, 2, '#dc2626');
+        } else if (heroId === 'thor') {
+          px(c, 0, 0, bx + 1, by + 1, 2, 1, P.trim);
+          px(c, 0, 0, bx + bw - 3, by + 1, 2, 1, P.trim);
+          px(c, 0, 0, bx + 1, by + 3, 2, 1, P.trim);
+          px(c, 0, 0, bx + bw - 3, by + 3, 2, 1, P.trim);
+        } else if (heroId === 'hulk') {
+          px(c, 0, 0, bx + 2, by + 2, bw - 4, 1, 'rgba(0,0,0,0.28)'); // Pec line
+          px(c, 0, 0, bx + 1, by + bh - 2, bw - 2, 2, P.legs); // Torn shorts waist
+        } else if (heroId === 'wolverine') {
+          px(c, 0, 0, bx, by + 1, 2, 1, '#09090b');
+          px(c, 0, 0, bx + bw - 2, by + 1, 2, 1, '#09090b');
+          px(c, 0, 0, bx, by + 3, 2, 1, '#09090b');
+          px(c, 0, 0, bx + bw - 2, by + 3, 2, 1, '#09090b');
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, '#dc2626'); // Belt buckle
+        } else if (heroId === 'blackpanther') {
+          // Iconic vibranium necklace dots
+          px(c, 0, 0, bx + 1, by + 1, 1, 1, P.trim);
+          px(c, 0, 0, 11, by + 2, 2, 1, P.chest || P.trim);
+          px(c, 0, 0, bx + bw - 2, by + 1, 1, 1, P.trim);
+        } else if (heroId === 'spidey2099') {
+          // Clean full-blue suit with ONLY the iconic red skull-spider chest logo
+          px(c, 0, 0, 10, by + 1, 4, 2, P.chest || '#ef4444');
+          px(c, 0, 0, 11, by + 3, 2, 2, P.chest || '#ef4444');
+          px(c, 0, 0, 9, by + 2, 1, 1, P.chest || '#ef4444');
+          px(c, 0, 0, 14, by + 2, 1, 1, P.chest || '#ef4444');
+        } else if (heroId === 'ghostspider') {
+          // Spider-Gwen white torso, black sides, cyan underarm webs, pink emblem
+          px(c, 0, 0, bx, by + 1, 2, 4, '#09090b');
+          px(c, 0, 0, bx + bw - 2, by + 1, 2, 4, '#09090b');
+          px(c, 0, 0, bx + 1, by + 2, 1, 2, '#22d3ee');
+          px(c, 0, 0, bx + bw - 2, by + 2, 1, 2, '#22d3ee');
+          px(c, 0, 0, 11, by + 1, 2, 2, P.hoodPink || '#ec4899');
+        } else if (heroId === 'spiderman' || heroId === 'miles') {
+          px(c, 0, 0, bx, by + 2, 2, 3, P.trim);
+          px(c, 0, 0, bx + bw - 2, by + 2, 2, 3, P.trim);
+          px(c, 0, 0, 11, by + 1, 2, 2, P.chest || '#09090b');
+        } else if (heroId === 'scarletspider') {
+          // Iconic blue sleeveless hoodie with big angled black spider across chest
+          px(c, 0, 0, bx + 1, by, bw - 2, bh, P.body);
+          px(c, 0, 0, 10, by + 1, 4, 2, P.chest || '#09090b');
+          px(c, 0, 0, 9, by + 2, 6, 1, P.chest || '#09090b');
+          px(c, 0, 0, 11, by + 3, 2, 1, P.chest || '#09090b');
+        } else if (heroId === 'punisher') {
+          // Iconic white Punisher skull on black vest
+          px(c, 0, 0, 10, by + 1, 4, 2, P.chest || '#ffffff');
+          px(c, 0, 0, 10, by + 3, 1, 2, P.chest || '#ffffff');
+          px(c, 0, 0, 12, by + 3, 1, 2, P.chest || '#ffffff');
+          px(c, 0, 0, 13, by + 3, 1, 2, P.chest || '#ffffff');
+        } else if (heroId === 'deadpool') {
+          // Cross-chest straps + red/black mercenary belt
+          px(c, 0, 0, bx, by + 1, 2, 4, P.trim || '#18181b');
+          px(c, 0, 0, bx + bw - 2, by + 1, 2, 4, P.trim || '#18181b');
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, '#78350f');
+          px(c, 0, 0, 11, by + bh - 1, 2, 1, '#ef4444');
+        } else if (heroId === 'vision') {
+          // Yellow diamond chest emblem + solar trim
+          px(c, 0, 0, 10, by + 1, 4, 2, P.chest || '#facc15');
+          px(c, 0, 0, 11, by, 2, 4, P.trim || '#facc15');
+        } else if (heroId === 'nova') {
+          // Iconic gold 3-star chest plate
+          px(c, 0, 0, bx + 1, by, bw - 2, 2, P.trim || '#facc15');
+          px(c, 0, 0, 11, by + 2, 2, 2, P.chest || '#facc15');
+        } else if (heroId === 'thanos') {
+          // Gold Titan chest armor & straps
+          px(c, 0, 0, bx + 1, by, bw - 2, 2, P.trim || '#facc15');
+          px(c, 0, 0, 10, by + 2, 4, 3, P.chest || '#facc15');
+          px(c, 0, 0, bx, by + bh - 2, bw, 2, P.trim || '#facc15');
+        } else if (heroId === 'colossus') {
+          // Classic red vest with gold shoulder harness
+          px(c, 0, 0, bx, by, 2, 2, P.trim || '#facc15');
+          px(c, 0, 0, bx + bw - 2, by, 2, 2, P.trim || '#facc15');
+          px(c, 0, 0, bx + 2, by + bh - 1, bw - 4, 1, P.trim || '#facc15');
+        } else if (heroId === 'venom') {
+          px(c, 0, 0, 10, by + 1, 4, 3, P.chest || '#ffffff');
+          px(c, 0, 0, 8, by + 2, 8, 1, P.chest || '#ffffff');
+        } else if (heroId === 'nightcrawler') {
+          px(c, 0, 0, bx + 1, by, 2, 2, P.trim);
+          px(c, 0, 0, bx + bw - 3, by, 2, 2, P.trim);
+          px(c, 0, 0, 11, by + 2, 2, 2, P.trim);
+        } else if (heroId === 'drstrange') {
+          px(c, 0, 0, 11, by + 1, 2, 2, P.trim || '#f59e0b');
+          px(c, 0, 0, 11, by + 1, 1, 1, P.chest || '#22c55e');
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, P.trim);
+        } else if (heroId === 'captmarvel') {
+          px(c, 0, 0, 11, by + 1, 2, 2, P.star || '#facc15');
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, P.sash || '#facc15');
+        } else if (heroId === 'groot') {
+          px(c, 0, 0, bx + 1, by + 1, 3, 2, P.trim || '#22c55e');
+          px(c, 0, 0, bx + bw - 4, by + 2, 3, 2, P.chest || '#16a34a');
+        } else if (heroId === 'silversurfer') {
+          px(c, 0, 0, bx + 1, by + 1, 3, 2, '#ffffff');
+          px(c, 0, 0, 11, by + 2, 2, 2, P.chest || '#e0f2fe');
+        } else {
+          px(c, 0, 0, bx + 1, by + 1, bw - 2, 2, P.trim);
+          px(c, 0, 0, bx, by + bh - 1, bw, 1, P.trim);
+          if (P.chest) px(c, 0, 0, 11, by + 1, 2, 2, P.chest);
+          if (P.crescent) { px(c, 0, 0, 10, by + 1, 4, 2, '#cbd5e1'); px(c, 0, 0, 11, by + 1, 2, 1, P.body); }
         }
-      }
-      if (dir === 'down' || dir === 'up') {
-        px(c, ox, oy, bx - 2, 6 + y0 + armSwing, 2, 4, P.body);
-        px(c, ox, oy, bx + bw, 6 + y0 - armSwing, 2, 4, P.body);
-        if (P.claws) {
-          px(c, ox, oy, bx - 2, 10 + y0 + armSwing, 2, 2, '#e2e8f0');
-          px(c, ox, oy, bx + bw, 10 + y0 - armSwing, 2, 2, '#e2e8f0');
+      } else if (dir === 'up') {
+        if (P.cape) {
+          px(c, 0, 0, bx - 2 + capeSway, by, bw + 4, bh + 5, P.cape);
+          px(c, 0, 0, bx - 1 + capeSway, by, 2, bh + 4, 'rgba(255,255,255,0.18)');
+        }
+        if (P.back) {
+          px(c, 0, 0, bx + 1, by + 1, 2, 2, P.back);
+          px(c, 0, 0, bx + bw - 3, by + 1, 2, 2, P.back);
+        }
+        if (P.spiderBack) {
+          px(c, 0, 0, 10, by + 1, 4, 3, P.spiderBack);
+          px(c, 0, 0, 9, by + 2, 6, 1, P.spiderBack);
+        }
+        if (P.katana) {
+          for (let k = 0; k < 7; k++) px(c, 0, 0, 8 + k, by - 2 + k, 2, 1, k < 2 ? '#facc15' : '#e2e8f0');
         }
       } else {
-        const ax = dir === 'left' ? 5 : 9;
-        px(c, ox, oy, ax, 7 + y0 + armSwing, 2, 4, P.trim);
-        if (P.claws) px(c, ox, oy, dir === 'left' ? 3 : 11, 9 + y0 + armSwing, 2, 1, '#e2e8f0');
+        px(c, 0, 0, bx + 2, by + 1, bw - 4, 2, P.trim);
+        px(c, 0, 0, bx, by + bh - 1, bw, 1, P.trim);
       }
-      const hx = 5, hy = 1 + y0;
+
+      // 4. STUBBY ANGLED CHIBI ARMS & CLAWS
+      if (dir === 'down' || dir === 'up') {
+        const aw = isBroad ? 4 : 3;
+        const ah = isBroad ? 6 : 4;
+        px(c, 0, 0, bx - aw, by + 1 + armSwing, aw, ah, P.body);
+        px(c, 0, 0, bx + bw, by + 1 - armSwing, aw, ah, P.body);
+        // Gloves / hands
+        const handCol = (heroId === 'hulk' || heroId === 'groot') ? P.skin : (heroId === 'spidey2099' ? P.body : P.trim);
+        px(c, 0, 0, bx - aw, by + ah - 1 + armSwing, aw, 2, handCol);
+        px(c, 0, 0, bx + bw, by + ah - 1 - armSwing, aw, 2, handCol);
+        if (heroId === 'scarletspider') {
+          // Exposed red sleeves with big silver web-shooters
+          px(c, 0, 0, bx - aw, by + 1 + armSwing, aw, ah, P.skin);
+          px(c, 0, 0, bx + bw, by + 1 - armSwing, aw, ah, P.skin);
+          px(c, 0, 0, bx - aw, by + 3 + armSwing, aw, 1, '#cbd5e1');
+          px(c, 0, 0, bx + bw, by + 3 - armSwing, aw, 1, '#cbd5e1');
+        }
+        if (heroId === 'thanos') {
+          // Golden Infinity Gauntlet on left hand
+          px(c, 0, 0, bx - aw, by + ah - 2 + armSwing, aw, 3, '#facc15');
+          px(c, 0, 0, bx - aw + 1, by + ah - 1 + armSwing, 1, 1, '#a855f7');
+        }
+        if (P.claws) {
+          px(c, 0, 0, bx - aw - 1, by + ah + armSwing, 1, 3, '#f8fafc');
+          px(c, 0, 0, bx - aw + 1, by + ah + armSwing, 1, 3, '#f8fafc');
+          px(c, 0, 0, bx + bw + aw, by + ah - armSwing, 1, 3, '#f8fafc');
+          px(c, 0, 0, bx + bw + aw - 2, by + ah - armSwing, 1, 3, '#f8fafc');
+        }
+      } else {
+        const ax = dir === 'left' ? 8 : 13;
+        px(c, 0, 0, ax, by + 1 + armSwing, 3, 4, P.trim);
+        if (P.claws) px(c, 0, 0, dir === 'left' ? 5 : 16, by + 3 + armSwing, 3, 1, '#f8fafc');
+      }
+
+      // 5. BIG ROUNDED CHIBI HEAD (9px wide x 7px tall with rounded corners)
+      const hx = 7, hy = (isBroad ? 3 : 4) + y0;
+      // Dark chin separator line between head and torso
+      px(c, 0, 0, hx + 1, hy + 7, 8, 1, '#05070c');
+
       if (P.flameSkull) {
         const outerFlame = P.eye === '#0ea5e9' ? '#0284c7' : '#f97316';
         const innerFlame = P.eye === '#0ea5e9' ? '#bae6fd' : '#fde047';
-        px(c, ox, oy, hx - 1, hy - 1, 8, 6, outerFlame);
-        px(c, ox, oy, hx, hy, 6, 5, innerFlame);
-        if (dir === 'down') { px(c, ox, oy, hx + 1, hy + 2, 1, 1, '#18181b'); px(c, ox, oy, hx + 4, hy + 2, 1, 1, '#18181b'); }
-      } else {
-        px(c, ox, oy, hx, hy, 6, 5, P.head);
+        px(c, 0, 0, hx, hy - 2 + (step === 1 ? 0 : 1), 10, 9, outerFlame);
+        px(c, 0, 0, hx + 2, hy - 3 + (step === 1 ? 1 : 0), 6, 3, outerFlame);
+        px(c, 0, 0, hx + 1, hy, 8, 7, innerFlame);
         if (dir === 'down') {
-          px(c, ox, oy, hx + 1, hy + 2, 4, 3, P.skin);
-          if (P.spideyEyes) {
-            if (P.eyeRim) { px(c, ox, oy, hx, hy + 1, 3, 3, P.eyeRim); px(c, ox, oy, hx + 3, hy + 1, 3, 3, P.eyeRim); }
-            px(c, ox, oy, hx + 1, hy + 2, 1, 2, P.spideyEyes); px(c, ox, oy, hx + 4, hy + 2, 1, 2, P.spideyEyes);
-          } else if (P.visor) px(c, ox, oy, hx, hy + 2, 6, 1, P.visor);
-          else if (P.shades) px(c, ox, oy, hx + 1, hy + 2, 4, 1, P.shades);
-          else if (P.redEyes) { px(c, ox, oy, hx + 1, hy + 2, 1, 1, '#ef4444'); px(c, ox, oy, hx + 4, hy + 2, 1, 1, '#ef4444'); }
-          else if (P.eye) { px(c, ox, oy, hx + 1, hy + 2, 1, 1, P.eye); px(c, ox, oy, hx + 4, hy + 2, 1, 1, P.eye); }
-          else if (P.raccoon) { px(c, ox, oy, hx, hy + 2, 6, 1, '#18181b'); px(c, ox, oy, hx + 1, hy + 2, 1, 1, '#ffffff'); px(c, ox, oy, hx + 4, hy + 2, 1, 1, '#ffffff'); }
-          else { px(c, ox, oy, hx + 1, hy + 2, 1, 1, '#0f172a'); px(c, ox, oy, hx + 4, hy + 2, 1, 1, '#0f172a'); }
-          if (P.hoodPink) px(c, ox, oy, hx + 1, hy + 1, 4, 1, P.hoodPink);
+          px(c, 0, 0, hx + 2, hy + 3, 2, 2, '#05070c');
+          px(c, 0, 0, hx + 6, hy + 3, 2, 2, '#05070c');
+          px(c, 0, 0, hx + 3, hy + 6, 4, 1, '#05070c');
         } else if (dir === 'left' || dir === 'right') {
-          const ex = dir === 'left' ? hx + 1 : hx + 4;
-          if (P.visor) px(c, ox, oy, dir === 'left' ? hx : hx + 3, hy + 2, 3, 1, P.visor);
-          else if (P.redEyes) px(c, ox, oy, ex, hy + 2, 1, 1, '#ef4444');
-          else if (P.spideyEyes) px(c, ox, oy, ex, hy + 2, 1, 2, P.spideyEyes);
-          else px(c, ox, oy, ex, hy + 2, 1, 1, P.eye || '#0f172a');
+          px(c, 0, 0, dir === 'left' ? hx + 2 : hx + 6, hy + 3, 2, 2, '#05070c');
         }
-        if (P.cowl) { px(c, ox, oy, hx - 1, hy, 1, 2, P.cowl); px(c, ox, oy, hx + 6, hy, 1, 2, P.cowl); }
-        if (P.helm) { px(c, ox, oy, hx - 1, hy + 1, 1, 2, P.helm); px(c, ox, oy, hx + 6, hy + 1, 1, 2, P.helm); }
-        if (P.longHair && dir === 'up') px(c, ox, oy, hx, hy + 2, 6, 5, P.longHair);
+      } else {
+        // Rounded head base (top corners tapered by 1px)
+        px(c, 0, 0, hx + 1, hy, 8, 1, P.head);
+        px(c, 0, 0, hx, hy + 1, 10, 6, P.head);
+        // Top highlight sheen
+        px(c, 0, 0, hx + 2, hy, 6, 1, 'rgba(255,255,255,0.28)');
+
+        if (dir === 'down') {
+          // Faceplate / Skin area
+          if (heroId === 'ironman') {
+            px(c, 0, 0, hx + 2, hy + 2, 6, 5, P.skin);
+            px(c, 0, 0, hx + 4, hy + 2, 2, 1, P.head); // Forehead notch
+            px(c, 0, 0, hx + 2, hy + 4, 2, 1, P.eye || '#38bdf8');
+            px(c, 0, 0, hx + 6, hy + 4, 2, 1, P.eye || '#38bdf8');
+          } else if (heroId === 'cap') {
+            px(c, 0, 0, hx + 4, hy + 1, 2, 2, '#ffffff'); // Forehead 'A'
+            px(c, 0, 0, hx + 2, hy + 4, 6, 3, P.skin);
+            px(c, 0, 0, hx + 2, hy + 3, 2, 2, '#05070c');
+            px(c, 0, 0, hx + 6, hy + 3, 2, 2, '#05070c');
+            px(c, 0, 0, hx + 2, hy + 3, 1, 1, '#ffffff');
+            px(c, 0, 0, hx + 6, hy + 3, 1, 1, '#ffffff');
+          } else if (heroId === 'spidey2099') {
+            // Clean full-blue mask with ONLY sharp glowing red eyes
+            px(c, 0, 0, hx + 1, hy + 2, 3, 1, P.spideyEyes || '#ef4444');
+            px(c, 0, 0, hx + 2, hy + 3, 2, 2, P.spideyEyes || '#ef4444');
+            px(c, 0, 0, hx + 6, hy + 2, 3, 1, P.spideyEyes || '#ef4444');
+            px(c, 0, 0, hx + 6, hy + 3, 2, 2, P.spideyEyes || '#ef4444');
+          } else if (heroId === 'ghostspider') {
+            // Iconic Spider-Gwen white hood framing pink interior + dark-rimmed mask eyes
+            px(c, 0, 0, hx, hy + 1, 10, 6, P.head);
+            px(c, 0, 0, hx + 1, hy + 2, 8, 5, P.hoodPink || '#ec4899');
+            px(c, 0, 0, hx + 2, hy + 2, 6, 5, P.skin);
+            px(c, 0, 0, hx + 2, hy + 3, 2, 2, '#09090b');
+            px(c, 0, 0, hx + 6, hy + 3, 2, 2, '#09090b');
+            px(c, 0, 0, hx + 3, hy + 3, 1, 1, '#ffffff');
+            px(c, 0, 0, hx + 6, hy + 3, 1, 1, '#ffffff');
+          } else if (heroId === 'vision') {
+            // Crimson android face + glowing yellow Mind Stone on forehead
+            px(c, 0, 0, hx + 1, hy + 1, 8, 6, P.skin);
+            px(c, 0, 0, hx + 4, hy + 1, 2, 2, P.eye || '#fde047');
+            px(c, 0, 0, hx + 2, hy + 4, 2, 1, '#ffffff');
+            px(c, 0, 0, hx + 6, hy + 4, 2, 1, '#ffffff');
+          } else if (P.spideyEyes) {
+            if (P.eyeRim) {
+              px(c, 0, 0, hx + 1, hy + 2, 4, 4, P.eyeRim);
+              px(c, 0, 0, hx + 5, hy + 2, 4, 4, P.eyeRim);
+            }
+            // Angled expressive Spider-Man lenses
+            px(c, 0, 0, hx + 1, hy + 3, 2, 2, P.spideyEyes);
+            px(c, 0, 0, hx + 3, hy + 4, 1, 2, P.spideyEyes);
+            px(c, 0, 0, hx + 7, hy + 3, 2, 2, P.spideyEyes);
+            px(c, 0, 0, hx + 6, hy + 4, 1, 2, P.spideyEyes);
+          } else if (P.visor) {
+            px(c, 0, 0, hx + 1, hy + 3, 8, 4, P.skin);
+            px(c, 0, 0, hx + 1, hy + 3, 8, 2, P.visor);
+            px(c, 0, 0, hx + 2, hy + 3, 6, 1, '#ffffff');
+          } else if (P.shades) {
+            px(c, 0, 0, hx + 1, hy + 2, 8, 5, P.skin);
+            px(c, 0, 0, hx + 1, hy + 3, 8, 2, P.shades);
+          } else if (P.raccoon) {
+            px(c, 0, 0, hx + 1, hy + 3, 8, 4, '#cbd5e1');
+            px(c, 0, 0, hx + 1, hy + 3, 8, 2, '#18181b');
+            px(c, 0, 0, hx + 2, hy + 3, 1, 2, '#ffffff');
+            px(c, 0, 0, hx + 7, hy + 3, 1, 2, '#ffffff');
+            px(c, 0, 0, hx + 4, hy + 5, 2, 1, '#05070c'); // Nose
+          } else {
+            px(c, 0, 0, hx + 1, hy + 2, 8, 5, P.skin);
+            // Hair bangs across top
+            px(c, 0, 0, hx + 1, hy + 1, 8, 2, P.head);
+            const eyeCol = P.redEyes ? '#ef4444' : (P.eye || '#05070c');
+            // Iconic vertical 1x2 RPG chibi eyes!
+            px(c, 0, 0, hx + 2, hy + 3, 2, 2, eyeCol);
+            px(c, 0, 0, hx + 6, hy + 3, 2, 2, eyeCol);
+            if (eyeCol === '#05070c' || eyeCol === '#0f172a') {
+              px(c, 0, 0, hx + 2, hy + 3, 1, 1, 'rgba(255,255,255,0.22)');
+              px(c, 0, 0, hx + 6, hy + 3, 1, 1, 'rgba(255,255,255,0.22)');
+            }
+          }
+          if (P.hoodPink) px(c, 0, 0, hx + 1, hy + 1, 8, 2, P.hoodPink);
+        } else if (dir === 'left' || dir === 'right') {
+          const faceX = dir === 'left' ? hx : hx + 4;
+          px(c, 0, 0, faceX, hy + 2, 6, 5, P.skin);
+          const ex = dir === 'left' ? hx + 1 : hx + 7;
+          if (P.visor) px(c, 0, 0, dir === 'left' ? hx : hx + 5, hy + 3, 5, 2, P.visor);
+          else if (P.spideyEyes) px(c, 0, 0, ex, hy + 3, 2, 2, P.spideyEyes);
+          else px(c, 0, 0, ex, hy + 3, 2, 2, P.redEyes ? '#ef4444' : (P.eye || '#05070c'));
+        }
+
+        // Hero-Specific Headgear & Silhouettes
+        if (heroId === 'ghostspider') {
+          // Hooded silhouette peaking slightly at top & framing cheeks
+          px(c, 0, 0, hx + 2, hy - 1, 6, 1, P.head);
+          px(c, 0, 0, hx - 1, hy + 1, 1, 6, P.head);
+          px(c, 0, 0, hx + 10, hy + 1, 1, 6, P.head);
+        } else if (heroId === 'scarletwitch') {
+          // Iconic crimson M-shaped tiara crown
+          px(c, 0, 0, hx + 1, hy - 1, 2, 3, '#dc2626');
+          px(c, 0, 0, hx + 7, hy - 1, 2, 3, '#dc2626');
+          px(c, 0, 0, hx + 3, hy + 1, 4, 1, '#dc2626');
+        } else if (heroId === 'magneto') {
+          // Iconic curved Master of Magnetism helmet framing face
+          px(c, 0, 0, hx, hy + 1, 2, 5, P.head);
+          px(c, 0, 0, hx + 8, hy + 1, 2, 5, P.head);
+          px(c, 0, 0, hx + 3, hy + 1, 4, 2, P.head);
+        } else if (heroId === 'nova') {
+          // Gold Nova Corps star helmet crest
+          px(c, 0, 0, hx + 4, hy - 1, 2, 3, '#dc2626');
+          px(c, 0, 0, hx + 1, hy, 8, 2, P.head);
+        } else if (heroId === 'thanos') {
+          // Golden Titan war-helm crest
+          px(c, 0, 0, hx + 1, hy, 8, 3, P.head);
+          px(c, 0, 0, hx + 4, hy - 1, 2, 3, P.head);
+        } else if (heroId === 'wolverine') {
+          // Iconic silver side-temples
+          px(c, 0, 0, hx, hy + 2, 1, 2, '#e2e8f0');
+          px(c, 0, 0, hx + 9, hy + 2, 1, 2, '#e2e8f0');
+        } else if (P.helm) {
+          px(c, 0, 0, hx - 2, hy, 2, 3, P.helm);
+          px(c, 0, 0, hx + 10, hy, 2, 3, P.helm);
+        } else if (P.cowl) {
+          px(c, 0, 0, hx - 1, hy - 1, 2, 3, P.cowl);
+          px(c, 0, 0, hx + 9, hy - 1, 2, 3, P.cowl);
+        }
+
+        if (P.longHair && (dir === 'down' || dir === 'up')) {
+          px(c, 0, 0, hx - 1, hy + 2, 2, 6, P.longHair);
+          px(c, 0, 0, hx + 9, hy + 2, 2, 6, P.longHair);
+          if (dir === 'up') px(c, 0, 0, hx, hy + 2, 10, 8, P.longHair);
+        }
       }
+
+      // 6. ICONIC ACCESSORIES (SHIELD, MJOLNIR, TAIL)
       if (P.shield) {
-        const sx = dir === 'left' ? 2 : (dir === 'right' ? 10 : (dir === 'up' ? 6 : 11));
-        const sy = dir === 'up' ? 6 + y0 : 7 + y0;
-        px(c, ox, oy, sx, sy, 4, 4, '#dc2626'); px(c, ox, oy, sx + 1, sy + 1, 2, 2, '#ffffff');
+        const sx = dir === 'left' ? 3 : (dir === 'right' ? 15 : (dir === 'up' ? 9 : 16));
+        const sy = dir === 'up' ? by : by + 1;
+        px(c, 0, 0, sx, sy, 6, 6, '#dc2626');
+        px(c, 0, 0, sx + 1, sy + 1, 4, 4, '#ffffff');
+        px(c, 0, 0, sx + 2, sy + 2, 2, 2, '#2563eb');
       }
-      if (P.hammer && dir !== 'up') px(c, ox, oy, dir === 'left' ? 2 : 12, 8 + y0, 2, 3, '#cbd5e1');
+      if (P.hammer && dir !== 'up') {
+        const hxPos = dir === 'left' ? 3 : 18;
+        px(c, 0, 0, hxPos, by + 1, 3, 4, '#cbd5e1');
+        px(c, 0, 0, hxPos + 1, by + 5, 1, 3, '#78350f');
+      }
       if (P.tail && dir !== 'down') {
-        const tx = dir === 'left' ? 11 : (dir === 'right' ? 2 : 7);
-        px(c, ox, oy, tx, 10 + y0, 3, 1, P.tail);
-        px(c, ox, oy, tx + (dir === 'left' ? 2 : 0), 9 + y0, 1, 2, P.tail);
+        const tx = dir === 'left' ? 16 : (dir === 'right' ? 4 : 11);
+        px(c, 0, 0, tx, by + 4, 4, 1, P.tail);
+        px(c, 0, 0, tx + (dir === 'left' ? 3 : 0), by + 2, 2, 2, P.tail);
       }
       if (P.raccoon && dir !== 'down') {
-        const tx = dir === 'left' ? 11 : 2;
-        px(c, ox, oy, tx, 11 + y0, 3, 2, '#78350f'); px(c, ox, oy, tx + 1, 11 + y0, 1, 2, '#18181b');
+        const tx = dir === 'left' ? 16 : 3;
+        px(c, 0, 0, tx, by + 4, 5, 3, '#78350f');
+        px(c, 0, 0, tx + 1, by + 4, 1, 3, '#18181b');
+        px(c, 0, 0, tx + 3, by + 4, 1, 3, '#18181b');
       }
+
+      applyPixelOutline(buf);
+      sheetCtx.drawImage(buf, ox, oy);
     }
 
     function generateHeroSpriteSheet(heroId, paletteOverride) {
       const sheet = document.createElement('canvas');
-      sheet.width = 48; sheet.height = 64;
+      sheet.width = 72; sheet.height = 96; // 3x4 grid of HD 24x24 frames
       const c = sheet.getContext('2d');
       c.imageSmoothingEnabled = false;
       const dirs = ['down', 'left', 'right', 'up'];
       for (let r = 0; r < 4; r++) {
         for (let col = 0; col < 3; col++) {
-          drawHeroPixelFrame(c, heroId, col * 16, r * 16, dirs[r], col, paletteOverride);
+          drawHeroPixelFrame(c, heroId, col * 24, r * 24, dirs[r], col, paletteOverride);
         }
       }
       return sheet;
@@ -2237,81 +3112,154 @@
 
     function generateEnemySpriteSheet(factionId) {
       const sheet = document.createElement('canvas');
-      sheet.width = 32; sheet.height = 16;
+      sheet.width = 48; sheet.height = 24; // 2-frame HD 24x24 walk cycle
       const c = sheet.getContext('2d');
       c.imageSmoothingEnabled = false;
       for (let f = 0; f < 2; f++) {
-        const ox = f * 16, bob = f === 1 ? -1 : 0;
-        px(c, ox, 0, 4, 14, 8, 2, 'rgba(0,0,0,0.35)');
+        const ox = f * 24, bob = f === 1 ? -1 : 0;
+        px(c, ox, 0, 6, 20, 12, 3, 'rgba(0,0,0,0.36)');
+
+        const buf = document.createElement('canvas');
+        buf.width = 24; buf.height = 24;
+        const fc = buf.getContext('2d');
+        fc.imageSmoothingEnabled = false;
+
         if (factionId === 'hydra') {
-          px(c, ox, 0, 5, 2 + bob, 6, 4, '#15803d'); px(c, ox, 0, 6, 3 + bob, 4, 2, '#facc15');
-          px(c, ox, 0, 4, 6 + bob, 8, 5, '#16a34a'); px(c, ox, 0, 6, 7 + bob, 4, 2, '#facc15');
-          px(c, ox, 0, 5, 11 + f, 2, 3, '#14532d'); px(c, ox, 0, 9, 12 - f, 2, 3, '#14532d');
-        } else if (factionId === 'aim') {
-          px(c, ox, 0, 4, 1 + bob, 8, 5, '#facc15'); px(c, ox, 0, 5, 3 + bob, 6, 2, '#18181b');
-          px(c, ox, 0, 4, 6 + bob, 8, 5, '#eab308'); px(c, ox, 0, 6, 7 + bob, 4, 2, '#38bdf8');
-          px(c, ox, 0, 5, 11 + f, 2, 3, '#ca8a04'); px(c, ox, 0, 9, 12 - f, 2, 3, '#ca8a04');
+          px(fc, 0, 0, 8, 3 + bob, 8, 6, '#15803d');
+          px(fc, 0, 0, 9, 5 + bob, 6, 2, '#facc15');
+          px(fc, 0, 0, 7, 9 + bob, 10, 7, '#16a34a');
+          px(fc, 0, 0, 9, 11 + bob, 6, 3, '#facc15');
+          px(fc, 0, 0, 8, 16 + f, 3, 4, '#14532d');
+          px(fc, 0, 0, 13, 17 - f, 3, 4, '#14532d');
+        } else if (factionId === 'hand') {
+          px(fc, 0, 0, 8, 3 + bob, 8, 6, '#991b1b');
+          px(fc, 0, 0, 9, 5 + bob, 6, 2, '#f5c29b');
+          px(fc, 0, 0, 10, 5 + bob, 1, 1, '#09090b');
+          px(fc, 0, 0, 13, 5 + bob, 1, 1, '#09090b');
+          px(fc, 0, 0, 7, 9 + bob, 10, 7, '#7f1d1d');
+          px(fc, 0, 0, 7, 13 + bob, 10, 2, '#a855f7');
+          px(fc, 0, 0, 17, 10 + bob, 2, 5, '#e2e8f0');
+          px(fc, 0, 0, 8, 16 + f, 3, 4, '#18181b');
+          px(fc, 0, 0, 13, 17 - f, 3, 4, '#18181b');
         } else if (factionId === 'ultron') {
-          px(c, ox, 0, 5, 2 + bob, 6, 4, '#cbd5e1'); px(c, ox, 0, 6, 4 + bob, 1, 1, '#ef4444'); px(c, ox, 0, 9, 4 + bob, 1, 1, '#ef4444');
-          px(c, ox, 0, 4, 6 + bob, 8, 5, '#94a3b8'); px(c, ox, 0, 7, 7 + bob, 2, 2, '#ef4444');
-          px(c, ox, 0, 5, 11 + f, 2, 3, '#64748b'); px(c, ox, 0, 9, 12 - f, 2, 3, '#64748b');
+          px(fc, 0, 0, 8, 3 + bob, 8, 6, '#cbd5e1');
+          px(fc, 0, 0, 9, 6 + bob, 2, 1, '#ef4444');
+          px(fc, 0, 0, 13, 6 + bob, 2, 1, '#ef4444');
+          px(fc, 0, 0, 7, 9 + bob, 10, 7, '#94a3b8');
+          px(fc, 0, 0, 10, 11 + bob, 4, 3, '#ef4444');
+          px(fc, 0, 0, 8, 16 + f, 3, 4, '#64748b');
+          px(fc, 0, 0, 13, 17 - f, 3, 4, '#64748b');
         } else if (factionId === 'symbiote') {
-          px(c, ox, 0, 3, 5 + bob, 10, 5, '#3b0764'); px(c, ox, 0, 4, 3 + bob, 5, 4, '#581c87'); px(c, ox, 0, 5, 4 + bob, 2, 1, '#ffffff');
-          px(c, ox, 0, 12, 4 + bob, 2, 3, '#c084fc'); px(c, ox, 0, 4, 10 + f, 2, 3, '#1e1b4b'); px(c, ox, 0, 10, 11 - f, 2, 3, '#1e1b4b');
+          px(fc, 0, 0, 5, 8 + bob, 14, 7, '#3b0764');
+          px(fc, 0, 0, 6, 4 + bob, 8, 6, '#581c87');
+          px(fc, 0, 0, 7, 6 + bob, 3, 2, '#ffffff');
+          px(fc, 0, 0, 11, 6 + bob, 2, 2, '#ffffff');
+          px(fc, 0, 0, 18, 6 + bob, 3, 5, '#ec4899');
+          px(fc, 0, 0, 6, 15 + f, 3, 5, '#1e1b4b');
+          px(fc, 0, 0, 15, 16 - f, 3, 5, '#1e1b4b');
         } else if (factionId === 'sentinel') {
-          px(c, ox, 0, 4, 1 + bob, 8, 5, '#9333ea'); px(c, ox, 0, 5, 3 + bob, 6, 1, '#facc15');
-          px(c, ox, 0, 2, 6 + bob, 12, 6, '#7e22ce'); px(c, ox, 0, 5, 7 + bob, 6, 3, '#ec4899');
-          px(c, ox, 0, 4, 12 + f, 3, 3, '#581c87'); px(c, ox, 0, 9, 13 - f, 3, 3, '#581c87');
+          px(fc, 0, 0, 7, 2 + bob, 10, 7, '#9333ea');
+          px(fc, 0, 0, 8, 5 + bob, 8, 2, '#facc15');
+          px(fc, 0, 0, 4, 9 + bob, 16, 8, '#7e22ce');
+          px(fc, 0, 0, 8, 11 + bob, 8, 4, '#ec4899');
+          px(fc, 0, 0, 6, 17 + f, 4, 4, '#581c87');
+          px(fc, 0, 0, 14, 18 - f, 4, 4, '#581c87');
         }
+        applyPixelOutline(buf);
+        c.drawImage(buf, ox, 0);
       }
       return sheet;
     }
 
     function generateBossSpriteSheet(bossId) {
       const sheet = document.createElement('canvas');
-      sheet.width = 48; sheet.height = 24;
+      sheet.width = 64; sheet.height = 32; // 2-frame HD 32x32 boss sheet
       const c = sheet.getContext('2d');
       c.imageSmoothingEnabled = false;
       for (let f = 0; f < 2; f++) {
-        const ox = f * 24, bob = f === 1 ? -1 : 0;
-        px(c, ox, 0, 5, 21, 14, 2, 'rgba(0,0,0,0.45)');
+        const ox = f * 32, bob = f === 1 ? -1 : 0;
+        px(c, ox, 0, 7, 28, 18, 3, 'rgba(0,0,0,0.48)');
+
+        const buf = document.createElement('canvas');
+        buf.width = 32; buf.height = 32;
+        const fc = buf.getContext('2d');
+        fc.imageSmoothingEnabled = false;
+
         if (bossId === 'redskull') {
-          px(c, ox, 0, 6, 9 + bob, 12, 9, '#18181b'); px(c, ox, 0, 9, 10 + bob, 6, 6, '#334155');
-          px(c, ox, 0, 8, 2 + bob, 8, 7, '#dc2626'); px(c, ox, 0, 9, 5 + bob, 2, 2, '#09090b'); px(c, ox, 0, 13, 5 + bob, 2, 2, '#09090b');
-          px(c, ox, 0, 18, 10 + bob, 4, 4, '#38bdf8'); px(c, ox, 0, 7, 18 + f, 3, 4, '#09090b'); px(c, ox, 0, 14, 19 - f, 3, 4, '#09090b');
+          px(fc, 0, 0, 8, 12 + bob, 16, 12, '#18181b');
+          px(fc, 0, 0, 12, 13 + bob, 8, 8, '#334155');
+          px(fc, 0, 0, 11, 3 + bob, 10, 9, '#dc2626');
+          px(fc, 0, 0, 12, 7 + bob, 3, 2, '#09090b');
+          px(fc, 0, 0, 17, 7 + bob, 3, 2, '#09090b');
+          px(fc, 0, 0, 24, 13 + bob, 5, 5, '#38bdf8');
+          px(fc, 0, 0, 25, 14 + bob, 3, 3, '#e0f2fe');
+          px(fc, 0, 0, 9, 24 + f, 4, 5, '#09090b');
+          px(fc, 0, 0, 19, 25 - f, 4, 5, '#09090b');
         } else if (bossId === 'modok') {
-          px(c, ox, 0, 4, 15 + bob, 16, 5, '#facc15'); px(c, ox, 0, 6, 19 + bob, 12, 2, '#38bdf8');
-          px(c, ox, 0, 5, 3 + bob, 14, 13, '#f5c29b'); px(c, ox, 0, 5, 3 + bob, 14, 3, '#78350f');
-          px(c, ox, 0, 10, 5 + bob, 4, 3, '#a855f7'); px(c, ox, 0, 8, 9 + bob, 2, 2, '#ffffff'); px(c, ox, 0, 14, 9 + bob, 2, 2, '#ffffff'); px(c, ox, 0, 9, 13 + bob, 6, 2, '#18181b');
+          px(fc, 0, 0, 5, 20 + bob, 22, 6, '#facc15');
+          px(fc, 0, 0, 8, 25 + bob, 16, 3, '#38bdf8');
+          px(fc, 0, 0, 7, 4 + bob, 18, 17, '#f5c29b');
+          px(fc, 0, 0, 7, 4 + bob, 18, 4, '#78350f');
+          px(fc, 0, 0, 13, 6 + bob, 6, 4, '#a855f7');
+          px(fc, 0, 0, 10, 12 + bob, 3, 2, '#ffffff');
+          px(fc, 0, 0, 19, 12 + bob, 3, 2, '#ffffff');
+          px(fc, 0, 0, 11, 17 + bob, 10, 2, '#18181b');
         } else if (bossId === 'ultron') {
-          px(c, ox, 0, 6, 9 + bob, 12, 9, '#94a3b8'); px(c, ox, 0, 9, 11 + bob, 6, 3, '#ef4444');
-          px(c, ox, 0, 7, 2 + bob, 10, 7, '#cbd5e1'); px(c, ox, 0, 5, 3 + bob, 2, 4, '#cbd5e1'); px(c, ox, 0, 17, 3 + bob, 2, 4, '#cbd5e1');
-          px(c, ox, 0, 9, 5 + bob, 2, 2, '#ef4444'); px(c, ox, 0, 13, 5 + bob, 2, 2, '#ef4444'); px(c, ox, 0, 10, 7 + bob, 4, 2, '#ef4444');
-          px(c, ox, 0, 7, 18 + f, 3, 4, '#64748b'); px(c, ox, 0, 14, 19 - f, 3, 4, '#64748b');
+          px(fc, 0, 0, 8, 12 + bob, 16, 12, '#94a3b8');
+          px(fc, 0, 0, 12, 15 + bob, 8, 4, '#ef4444');
+          px(fc, 0, 0, 10, 3 + bob, 12, 9, '#cbd5e1');
+          px(fc, 0, 0, 7, 4 + bob, 3, 5, '#cbd5e1');
+          px(fc, 0, 0, 22, 4 + bob, 3, 5, '#cbd5e1');
+          px(fc, 0, 0, 12, 7 + bob, 3, 2, '#ef4444');
+          px(fc, 0, 0, 17, 7 + bob, 3, 2, '#ef4444');
+          px(fc, 0, 0, 13, 10 + bob, 6, 2, '#ef4444');
+          px(fc, 0, 0, 9, 24 + f, 4, 5, '#64748b');
+          px(fc, 0, 0, 19, 25 - f, 4, 5, '#64748b');
         } else if (bossId === 'goblin') {
-          px(c, ox, 0, 2, 18 + bob, 20, 3, '#64748b'); px(c, ox, 0, 9, 20 + bob, 6, 2, '#f97316');
-          px(c, ox, 0, 7, 9 + bob, 10, 8, '#7e22ce'); px(c, ox, 0, 8, 3 + bob, 8, 6, '#22c55e'); px(c, ox, 0, 7, 2 + bob, 10, 2, '#7e22ce');
-          px(c, ox, 0, 9, 5 + bob, 2, 2, '#facc15'); px(c, ox, 0, 13, 5 + bob, 2, 2, '#facc15'); px(c, ox, 0, 18, 9 + bob, 4, 4, '#f97316');
+          px(fc, 0, 0, 3, 24 + bob, 26, 4, '#64748b');
+          px(fc, 0, 0, 12, 27 + bob, 8, 2, '#f97316');
+          px(fc, 0, 0, 9, 12 + bob, 14, 11, '#7e22ce');
+          px(fc, 0, 0, 11, 4 + bob, 10, 8, '#22c55e');
+          px(fc, 0, 0, 9, 3 + bob, 14, 3, '#7e22ce');
+          px(fc, 0, 0, 12, 7 + bob, 3, 2, '#facc15');
+          px(fc, 0, 0, 17, 7 + bob, 3, 2, '#facc15');
+          px(fc, 0, 0, 24, 12 + bob, 5, 5, '#f97316');
         } else if (bossId === 'magneto') {
-          px(c, ox, 0, 4, 8 + bob, 16, 12, '#7e22ce'); px(c, ox, 0, 7, 9 + bob, 10, 9, '#991b1b');
-          px(c, ox, 0, 7, 2 + bob, 10, 7, '#dc2626'); px(c, ox, 0, 9, 4 + bob, 6, 4, '#f5c29b');
-          px(c, ox, 0, 10, 5 + bob, 1, 1, '#ffffff'); px(c, ox, 0, 13, 5 + bob, 1, 1, '#ffffff');
-          px(c, ox, 0, 7, 18 + f, 3, 4, '#7e22ce'); px(c, ox, 0, 14, 19 - f, 3, 4, '#7e22ce');
+          px(fc, 0, 0, 5, 11 + bob, 22, 15, '#7e22ce');
+          px(fc, 0, 0, 9, 12 + bob, 14, 12, '#991b1b');
+          px(fc, 0, 0, 9, 3 + bob, 14, 9, '#dc2626');
+          px(fc, 0, 0, 12, 6 + bob, 8, 5, '#f5c29b');
+          px(fc, 0, 0, 13, 7 + bob, 2, 1, '#ffffff');
+          px(fc, 0, 0, 17, 7 + bob, 2, 1, '#ffffff');
+          px(fc, 0, 0, 9, 24 + f, 4, 5, '#7e22ce');
+          px(fc, 0, 0, 19, 25 - f, 4, 5, '#7e22ce');
         } else if (bossId === 'doom') {
-          px(c, ox, 0, 4, 8 + bob, 16, 12, '#15803d'); px(c, ox, 0, 7, 9 + bob, 10, 9, '#94a3b8');
-          px(c, ox, 0, 7, 2 + bob, 10, 7, '#15803d'); px(c, ox, 0, 9, 4 + bob, 6, 4, '#cbd5e1');
-          px(c, ox, 0, 10, 5 + bob, 1, 1, '#38bdf8'); px(c, ox, 0, 13, 5 + bob, 1, 1, '#38bdf8');
-          px(c, ox, 0, 7, 18 + f, 3, 4, '#475569'); px(c, ox, 0, 14, 19 - f, 3, 4, '#475569');
+          px(fc, 0, 0, 5, 11 + bob, 22, 15, '#15803d');
+          px(fc, 0, 0, 9, 12 + bob, 14, 12, '#94a3b8');
+          px(fc, 0, 0, 9, 3 + bob, 14, 9, '#15803d');
+          px(fc, 0, 0, 12, 6 + bob, 8, 5, '#cbd5e1');
+          px(fc, 0, 0, 13, 7 + bob, 2, 1, '#38bdf8');
+          px(fc, 0, 0, 17, 7 + bob, 2, 1, '#38bdf8');
+          px(fc, 0, 0, 9, 24 + f, 4, 5, '#475569');
+          px(fc, 0, 0, 19, 25 - f, 4, 5, '#475569');
         }
+        applyPixelOutline(buf);
+        c.drawImage(buf, ox, 0);
       }
       return sheet;
     }
 
     function initSpriteEngine() {
       HEROES.forEach(h => {
-        spriteStore.builtInHeroes[h.id] = generateHeroSpriteSheet(h.id);
-        const alt = HERO_ALT_OUTFITS[h.id];
-        if (alt && alt.palette) spriteStore.builtInHeroesAlt[h.id] = generateHeroSpriteSheet(h.id, alt.palette);
+        const classicSheet = generateHeroSpriteSheet(h.id);
+        spriteStore.builtInHeroes[h.id] = classicSheet;
+        const outfits = getHeroOutfitList(h.id);
+        spriteStore.builtInHeroesTiers[h.id] = [
+          classicSheet,
+          outfits[0] && outfits[0].palette ? generateHeroSpriteSheet(h.id, outfits[0].palette) : classicSheet,
+          outfits[1] && outfits[1].palette ? generateHeroSpriteSheet(h.id, outfits[1].palette) : classicSheet,
+          outfits[2] && outfits[2].palette ? generateHeroSpriteSheet(h.id, outfits[2].palette) : classicSheet
+        ];
       });
       FACTIONS.forEach(f => { spriteStore.enemies[f.id] = generateEnemySpriteSheet(f.id); });
       BOSSES.forEach(b => { spriteStore.bosses[b.id] = generateBossSpriteSheet(b.id); });
@@ -2334,14 +3282,14 @@
       });
       safeSetStorage(CUSTOM_SPRITES_KEY, out);
     }
-
-    function drawHeroSpriteToCtx(targetCtx, heroId, dx, dy, drawSize, dir, isMoving, animTime, customOverride, useAltOverride) {
+    function drawHeroSpriteToCtx(targetCtx, heroId, dx, dy, drawSize, dir, isMoving, animTime, customOverride, outfitTierOverride) {
       const entry = customOverride || spriteStore.customHeroes[heroId];
       const useCustom = entry && entry.img && entry.img.complete && entry.img.naturalWidth > 0;
-      const useAlt = useAltOverride !== undefined ? useAltOverride : (getHeroMastery(heroId).useAlt);
-      const builtInSheet = (useAlt && spriteStore.builtInHeroesAlt[heroId])
-        ? spriteStore.builtInHeroesAlt[heroId]
-        : spriteStore.builtInHeroes[heroId];
+      const tier = typeof outfitTierOverride === 'number'
+        ? outfitTierOverride
+        : (outfitTierOverride === true ? 1 : (outfitTierOverride === false ? 0 : getHeroMastery(heroId).outfitTier));
+      const tierSheets = spriteStore.builtInHeroesTiers[heroId];
+      const builtInSheet = (tierSheets && tierSheets[tier]) || spriteStore.builtInHeroes[heroId];
       const source = useCustom ? entry.img : builtInSheet;
       if (!source) return;
 
@@ -2370,11 +3318,12 @@
     const state = {
       mode: 'select', firingMode: 'focus', activeSlotIndex: 0, elapsed: 0, kills: 0, bossesDefeated: 0,
       rerollsLeft: 3, activeFactionIndex: 0, factionTimer: 0, factionsFaced: new Set(), spawnAccumulator: 0,
-      nextBossTime: 90, lastBossId: null, activeBoss: null, telegraphs: [], chests: [], incursionTimer: 42,
+      nextBossTime: 75, lastBossId: null, activeBoss: null, telegraphs: [], chests: [], incursionTimer: 42,
       activeIncursion: null, screenShake: 0, realityWarpFlash: 0, magnetPulse: 0, player: null,
       enemies: [], projectiles: [], enemyProjectiles: [], aoeEffects: [], hazards: [], turrets: [],
       gems: [], particles: [], floatingTexts: [], orbitAngle: 0, worldSeed: 1337, currentBiomeId: 'manhattan',
-      ambientParticles: [], radarTimer: 0, obstacleCache: new Map(), unlockedAltThisRun: false
+      ambientParticles: [], radarTimer: 0, obstacleCache: new Map(), tileBiomeCache: new Map(), unlockedAltThisRun: false,
+      unlockedOutfitName: '', idleTime: 0, afkStrikeCooldown: 0
     };
 
     const keys = {};
@@ -2429,21 +3378,39 @@
 
         const hasCustom = !!spriteStore.customHeroes[hero.id];
         const mastery = getHeroMastery(hero.id);
-        const alt = HERO_ALT_OUTFITS[hero.id];
-        const altUnlocked = mastery.maxLevel >= OUTFIT_UNLOCK_LEVEL;
-        const usingAlt = altUnlocked && mastery.useAlt;
-        const cardAccent = usingAlt && alt ? alt.accent : hero.accent;
+        const maxUnlockedTier = getUnlockedOutfitTier(mastery.maxLevel);
+        const activeTier = Math.min(mastery.outfitTier || 0, maxUnlockedTier);
+        const activeOutfit = getHeroOutfitByTier(hero.id, activeTier);
+        const nextOutfit = maxUnlockedTier < 3 ? getHeroOutfitByTier(hero.id, maxUnlockedTier + 1) : null;
+        const cardAccent = activeOutfit ? activeOutfit.accent : hero.accent;
+
+        let outfitStatusText = '';
+        if (maxUnlockedTier === 0) {
+          outfitStatusText = `🔒 ${nextOutfit.name} (Lv ${mastery.maxLevel}/${nextOutfit.reqLevel})`;
+        } else if (activeOutfit) {
+          outfitStatusText = nextOutfit
+            ? `✨ T${activeTier}: ${activeOutfit.name} • Next Lv ${mastery.maxLevel}/${nextOutfit.reqLevel}`
+            : `👑 T${activeTier}: ${activeOutfit.name} (MAX)`;
+        } else {
+          outfitStatusText = nextOutfit
+            ? `✨ Classic • Next: ${nextOutfit.name} (Lv ${mastery.maxLevel}/${nextOutfit.reqLevel})`
+            : `👑 All 3 Suits Unlocked!`;
+        }
 
         const card = document.createElement('div');
         card.className = `hero-card ${hero.id === selectedHeroId ? 'selected' : ''}`;
         card.style.setProperty('--hero-accent', cardAccent);
+        const typeDef = COMBAT_TYPES[hero.type] || COMBAT_TYPES.tech;
         card.innerHTML = `
           <div class="hero-card-top">
             <div class="hero-sprite-box" style="border-color:${cardAccent};">
               <canvas class="sprite-preview-canvas" width="48" height="48"></canvas>
             </div>
-            <div>
+            <div style="min-width:0;">
               <div class="hero-name">${hero.name}</div>
+              <div class="hero-type-row">
+                <span class="type-chip" style="color:${typeDef.color}; border-color:${typeDef.color}88; background:${typeDef.color}1c;">${typeDef.icon} ${typeDef.name}</span>
+              </div>
               <div class="hero-weapon-tag">${sig.icon} ${sig.name}</div>
             </div>
             <button type="button" class="card-sprite-btn" title="Upload Custom Sprite Sheet">${hasCustom ? '★ Sprite' : '🎨 Sprite'}</button>
@@ -2455,14 +3422,14 @@
             <div class="stat-row"><span>MIGHT</span><strong>${Math.round(hero.might * 100)}%</strong></div>
           </div>
           <div class="outfit-bar">
-            <span class="outfit-status ${altUnlocked ? 'unlocked' : ''}">
-              ${altUnlocked ? `✨ ${alt ? alt.name : 'Alt Suit'}` : `🔒 ${alt ? alt.name : 'Alt Suit'} (Lv ${Math.min(mastery.maxLevel, OUTFIT_UNLOCK_LEVEL)}/${OUTFIT_UNLOCK_LEVEL})`}
+            <span class="outfit-status ${maxUnlockedTier > 0 ? 'unlocked' : ''}" title="${outfitStatusText}">
+              ${outfitStatusText}
             </span>
-            ${altUnlocked ? `<button type="button" class="outfit-toggle-btn ${usingAlt ? 'active' : ''}">${usingAlt ? 'ALT ON' : 'CLASSIC'}</button>` : ''}
+            ${maxUnlockedTier > 0 ? `<button type="button" class="outfit-toggle-btn ${activeTier > 0 ? 'active' : ''}">${activeTier === 0 ? 'CLASSIC' : `TIER ${activeTier}/${maxUnlockedTier}`}</button>` : ''}
           </div>
         `;
         const prevCanvas = card.querySelector('.sprite-preview-canvas');
-        const prevMeta = { canvas: prevCanvas, hovering: false, useAlt: usingAlt };
+        const prevMeta = { canvas: prevCanvas, hovering: false, outfitTier: activeTier };
         cardPreviewCanvases.set(hero.id, prevMeta);
         card.addEventListener('mouseenter', () => { prevMeta.hovering = true; });
         card.addEventListener('mouseleave', () => { prevMeta.hovering = false; });
@@ -2471,7 +3438,8 @@
         if (outfitBtn) {
           outfitBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            saveHeroMastery(hero.id, { useAlt: !usingAlt });
+            const nextTier = (activeTier + 1) % (maxUnlockedTier + 1);
+            saveHeroMastery(hero.id, { outfitTier: nextTier });
             selectedHeroId = hero.id;
             renderHeroGrid();
           });
@@ -2617,31 +3585,29 @@
       const hero = HEROES.find(h => h.id === selectedHeroId) || HEROES[0];
       state.mode = 'playing'; state.activeSlotIndex = 0; state.elapsed = 0; state.kills = 0; state.bossesDefeated = 0;
       state.rerollsLeft = 3; state.factionTimer = 0; state.factionsFaced = new Set(); state.spawnAccumulator = 0;
-      state.nextBossTime = 90; state.lastBossId = null; state.activeBoss = null; state.telegraphs = []; state.chests = [];
+      state.nextBossTime = 75; state.lastBossId = null; state.activeBoss = null; state.telegraphs = []; state.chests = [];
       state.incursionTimer = 42; state.activeIncursion = null; state.screenShake = 0; state.realityWarpFlash = 0;
       state.magnetPulse = 0; state.enemies = []; state.projectiles = []; state.enemyProjectiles = [];
       state.aoeEffects = []; state.hazards = []; state.turrets = []; state.gems = []; state.particles = [];
       state.floatingTexts = []; state.orbitAngle = 0; state.worldSeed = Math.floor(Math.random() * 1000000) + 1;
-      state.ambientParticles = []; state.radarTimer = 0; state.obstacleCache = new Map(); state.unlockedAltThisRun = false;
-
+      state.ambientParticles = []; state.radarTimer = 0; state.obstacleCache = new Map(); state.tileBiomeCache = new Map(); state.unlockedAltThisRun = false;
+      state.unlockedOutfitName = ''; state.idleTime = 0; state.afkStrikeCooldown = 0;
       const startBiome = getBiomeAt(0, 0).biome;
       state.currentBiomeId = startBiome.id;
       updateBiomeHUD(startBiome);
 
       const heroMastery = getHeroMastery(hero.id);
-      const useAltOutfit = heroMastery.maxLevel >= OUTFIT_UNLOCK_LEVEL && heroMastery.useAlt;
+      const maxUnlockedTier = getUnlockedOutfitTier(heroMastery.maxLevel);
+      const outfitTier = Math.min(heroMastery.outfitTier || 0, maxUnlockedTier);
 
       state.player = {
-        hero, useAltOutfit, x: 0, y: 0, radius: 16, facingX: 1, facingY: 0, dir: 'down', isMoving: false,
+        hero, outfitTier, x: 0, y: 0, radius: 16, facingX: 1, facingY: 0, dir: 'down', isMoving: false,
         animTime: 0, hp: hero.maxHp, maxHp: hero.maxHp, xp: 0, xpToNext: 45, level: 1, hitFlash: 0, invulnTimer: 0,
         lmdCharges: 0, abilities: [{ id: hero.signature, level: 1, timer: 0.15, maxCd: ABILITIES[hero.signature].cd }], passives: {}
       };
 
       state.activeFactionIndex = Math.floor(Math.random() * FACTIONS.length);
-      announceBanner('INCOMING THREAT DETECTED', FACTIONS[state.activeFactionIndex].name, FACTIONS[state.activeFactionIndex].desc, FACTIONS[state.activeFactionIndex].color);
-      state.factionsFaced.add(FACTIONS[state.activeFactionIndex].id);
-      document.getElementById('hudFactionName').textContent = FACTIONS[state.activeFactionIndex].shortName;
-      document.getElementById('hudFactionDot').style.background = FACTIONS[state.activeFactionIndex].color;
+      announceFaction(FACTIONS[state.activeFactionIndex]);
 
       document.getElementById('selectScreen').classList.add('hidden');
       document.getElementById('gameOverModal').classList.add('hidden');
@@ -2757,6 +3723,14 @@
       announceBanner('INCOMING THREAT DETECTED', faction.name, faction.desc, faction.color);
       document.getElementById('hudFactionName').textContent = faction.shortName;
       document.getElementById('hudFactionDot').style.background = faction.color;
+      const tDef = COMBAT_TYPES[faction.type] || COMBAT_TYPES.brawn;
+      const typeEl = document.getElementById('hudFactionType');
+      if (typeEl) {
+        typeEl.textContent = `${tDef.icon} ${tDef.name}`;
+        typeEl.style.color = tDef.color;
+        typeEl.style.borderColor = `${tDef.color}88`;
+        typeEl.style.background = `${tDef.color}1c`;
+      }
     }
 
     function spawnBoss() {
@@ -2794,7 +3768,7 @@
         if (!alt) state.telegraphs.push({ shape: 'line', x: b.x, y: b.y, angle: ang, length: 620, width: 34, elapsed: 0, duration: 1.05, color: '#38bdf8', damage: b.damage * 1.4 });
         else {
           const hydra = FACTIONS[0];
-          for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 / 6) * i; state.enemies.push({ faction: hydra, x: b.x + Math.cos(a) * 75, y: b.y + Math.sin(a) * 75, radius: hydra.radius, hp: 45, maxHp: 45, speed: hydra.speed * 1.1, damage: hydra.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }); }
+          for (let i = 0; i < 6; i++) { const a = (Math.PI * 2 / 6) * i; state.enemies.push({ faction: hydra, isRanged: false, behavior: hydra.behavior, projColor: hydra.projColor, x: b.x + Math.cos(a) * 75, y: b.y + Math.sin(a) * 75, radius: hydra.radius, hp: 45, maxHp: 45, speed: hydra.speed * 1.1, damage: hydra.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }); }
           state.aoeEffects.push({ type: 'ring', x: b.x, y: b.y, radius: 90, color: '#22c55e', life: 0.4, maxLife: 0.4 });
         }
       } else if (id === 'modok') {
@@ -2804,7 +3778,7 @@
         if (!alt) state.telegraphs.push({ shape: 'cone', x: b.x, y: b.y, angle: ang, spread: 0.65, radius: 320, elapsed: 0, duration: 1.0, color: '#ef4444', damage: b.damage * 1.3 });
         else {
           const drone = FACTIONS[2];
-          for (let i = 0; i < 7; i++) { const a = (Math.PI * 2 / 7) * i; state.enemies.push({ faction: drone, x: b.x + Math.cos(a) * 65, y: b.y + Math.sin(a) * 65, radius: drone.radius, hp: 24, maxHp: 24, speed: drone.speed * 1.15, damage: drone.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }); }
+          for (let i = 0; i < 7; i++) { const a = (Math.PI * 2 / 7) * i; state.enemies.push({ faction: drone, isRanged: false, behavior: drone.behavior, projColor: drone.projColor, x: b.x + Math.cos(a) * 65, y: b.y + Math.sin(a) * 65, radius: drone.radius, hp: 24, maxHp: 24, speed: drone.speed * 1.15, damage: drone.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }); }
         }
       } else if (id === 'goblin') {
         if (!alt) for (let i = 0; i < 4; i++) state.telegraphs.push({ shape: 'circle', x: p.x + (Math.random() - 0.5) * 210, y: p.y + (Math.random() - 0.5) * 210, radius: 62, elapsed: 0, duration: 1.1, color: '#f97316', damage: b.damage * 1.2 });
@@ -2884,11 +3858,20 @@
 
     function spawnEnemy() {
       const faction = FACTIONS[state.activeFactionIndex], p = state.player, angle = Math.random() * Math.PI * 2;
-      const dist = Math.hypot(canvas.width, canvas.height) * 0.55 + 60, scale = 1 + state.elapsed / 95;
+      const dist = Math.hypot(canvas.width, canvas.height) * 0.55 + 60;
+      const mins = state.elapsed / 60;
+      const hpScale = 1 + mins * 0.95 + mins * mins * 0.14;
+      const speedScale = 1 + Math.min(0.75, state.elapsed / 210);
+      const dmgScale = 1 + mins * 0.55 + mins * mins * 0.05;
+      const isRanged = Math.random() < 0.35;
+      const hpMult = isRanged ? 0.82 : 1.0;
       const enemy = {
-        faction, x: p.x + Math.cos(angle) * dist, y: p.y + Math.sin(angle) * dist, radius: faction.radius,
-        hp: Math.round(faction.baseHp * scale), maxHp: Math.round(faction.baseHp * scale),
-        speed: faction.speed * (1 + Math.min(0.45, state.elapsed / 360)), damage: Math.round(faction.damage * (1 + state.elapsed / 180)),
+        faction, isRanged, behavior: isRanged ? 'ranged' : faction.behavior,
+        projColor: faction.projColor || '#facc15',
+        x: p.x + Math.cos(angle) * dist, y: p.y + Math.sin(angle) * dist, radius: faction.radius,
+        hp: Math.round(faction.baseHp * hpScale * hpMult), maxHp: Math.round(faction.baseHp * hpScale * hpMult),
+        speed: faction.speed * speedScale * (isRanged ? 0.92 : 1.0),
+        damage: Math.round(faction.damage * dmgScale),
         hitFlash: 0, slowTimer: 0, actionTimer: 1.5 + Math.random() * 1.5, dashTimer: 0, facingLeft: false, animTime: Math.random() * 2
       };
       resolveEntityObstacles(enemy, 4);
@@ -2958,15 +3941,22 @@
     function damageEnemy(e, rawDmg, kx, ky, slowSec) {
       if (!e || e.hp <= 0) return;
       const p = state.player, stats = getPlayerStats();
+      const targetType = e.isBoss ? (e.def && e.def.type) : (e.faction && e.faction.type);
+      const typeMult = getTypeMultiplier(p.hero.type, targetType);
       const isCrit = Math.random() < stats.critChance;
-      const dmg = Math.max(1, Math.round(rawDmg * (isCrit ? 1.75 : 1.0)));
+      const dmg = Math.max(1, Math.round(rawDmg * typeMult * (isCrit ? 1.75 : 1.0)));
 
       e.hp -= dmg; e.hitFlash = 0.1;
       if (slowSec && slowSec > 0) e.slowTimer = Math.max(e.slowTimer || 0, slowSec);
       if (!e.isBoss && (kx || ky)) { e.x += kx; e.y += ky; }
 
       if (state.floatingTexts.length < 60) {
-        state.floatingTexts.push({ x: e.x + (Math.random() - 0.5) * 16, y: e.y - e.radius, text: isCrit ? `${dmg}!` : `${dmg}`, color: isCrit ? '#facc15' : '#ffffff', big: isCrit, life: 0.48 });
+        let txt = `${dmg}`;
+        let col = '#ffffff';
+        if (typeMult > 1) { txt = `${dmg}▲`; col = '#facc15'; }
+        else if (typeMult < 1) { txt = `${dmg}▼`; col = '#94a3b8'; }
+        if (isCrit) { txt += '!'; col = '#facc15'; }
+        state.floatingTexts.push({ x: e.x + (Math.random() - 0.5) * 16, y: e.y - e.radius, text: txt, color: col, big: isCrit || typeMult > 1, life: 0.48 });
       }
 
       if (e.isBoss) {
@@ -2978,7 +3968,7 @@
           resolveEntityObstacles(chestObj, 14);
           state.chests.push(chestObj);
           announceBanner('🏆 BOSS DEFEATED!', `${e.def.name} Vanquished`, 'Collect the glowing Vibranium Relic Chest!', '#facc15');
-          state.activeBoss = null; state.nextBossTime = state.elapsed + 120; updateBossBarUI();
+          state.activeBoss = null; state.nextBossTime = state.elapsed + 95; updateBossBarUI();
         }
         return;
       }
@@ -2987,9 +3977,26 @@
         state.kills++;
         if (stats.lifeSteal > 0) p.hp = Math.min(p.maxHp, p.hp + stats.lifeSteal);
         const xpVal = (e.faction && e.faction.xpValue) || 12;
-        state.gems.push({ x: e.x, y: e.y, type: 'xp', value: xpVal, color: xpVal >= 30 ? '#a855f7' : '#38bdf8', forceMagnet: false });
+        if (state.gems.length >= 160) {
+          // Merge into an existing XP gem to keep late-game framerates silky smooth
+          let merged = false;
+          for (let gi = state.gems.length - 1; gi >= 0; gi--) {
+            const g = state.gems[gi];
+            if (g.type === 'xp' && Math.hypot(g.x - e.x, g.y - e.y) < 140) {
+              g.value += xpVal;
+              g.color = '#a855f7';
+              merged = true;
+              break;
+            }
+          }
+          if (!merged) state.gems.push({ x: e.x, y: e.y, type: 'xp', value: xpVal, color: xpVal >= 30 ? '#a855f7' : '#38bdf8', forceMagnet: false });
+        } else {
+          state.gems.push({ x: e.x, y: e.y, type: 'xp', value: xpVal, color: xpVal >= 30 ? '#a855f7' : '#38bdf8', forceMagnet: false });
+        }
         if (Math.random() < 0.025) state.gems.push({ x: e.x + (Math.random() - 0.5) * 14, y: e.y + (Math.random() - 0.5) * 14, type: 'medkit', value: 22, color: '#22c55e', forceMagnet: false });
-        for (let i = 0; i < 6; i++) { const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 110; state.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 3.5, color: (e.faction && e.faction.color) || '#ffffff', life: 0.35 }); }
+        if (state.particles.length < 140) {
+          for (let i = 0; i < 6; i++) { const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 110; state.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 3.5, color: (e.faction && e.faction.color) || '#ffffff', life: 0.35 }); }
+        }
       }
     }
 
@@ -2997,9 +4004,9 @@
       const p = state.player, ab = ABILITIES[slot.id];
       if (!ab) return;
 
-      // Limit targeted / ranged / strike / blink abilities to enemies actually shown on screen
+      // Limit targeted / ranged / strike / blink / teleport / web_tether abilities to enemies actually shown on screen
       const visibleTargets = getVisibleTargets();
-      const needsVisibleTarget = ['projectile', 'beam', 'fan', 'ricochet', 'boomerang', 'grenade', 'blink', 'chain', 'strike'].includes(ab.type);
+      const needsVisibleTarget = ['projectile', 'beam', 'fan', 'ricochet', 'boomerang', 'grenade', 'blink', 'teleport', 'chain', 'web_tether', 'strike'].includes(ab.type);
       if (needsVisibleTarget && visibleTargets.length === 0) {
         slot.timer = Math.min(slot.timer || 0.15, 0.15);
         return;
@@ -3017,6 +4024,8 @@
       const baseAngle = nearest
         ? Math.atan2(nearest.y - p.y, nearest.x - p.x)
         : Math.atan2(p.facingY || 0, p.facingX || 1);
+
+      SFX.ability(ab.type);
 
       switch (ab.type) {
         case 'projectile':
@@ -3089,6 +4098,71 @@
           break;
         }
 
+        case 'sword': {
+          state.aoeEffects.push({ type: 'sword_arc', x: p.x, y: p.y, angle: baseAngle, radius: area, color: ab.color, life: 0.24, maxLife: 0.24 });
+          for (const e of getAllTargets()) {
+            const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+            if (d <= area + e.radius) {
+              let diff = Math.atan2(dy, dx) - baseAngle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              if (Math.abs(diff) <= 1.25 || d < 32) {
+                const ang = Math.atan2(dy, dx), kn = ab.knock || 22;
+                damageEnemy(e, dmg, Math.cos(ang) * kn, Math.sin(ang) * kn, ab.slow || 0);
+              }
+            }
+          }
+          break;
+        }
+
+        case 'dash': {
+          const dashAngle = p.isMoving ? Math.atan2(p.facingY, p.facingX) : baseAngle;
+          const dashDist = 145 + (lvl - 1) * 16;
+          const startX = p.x, startY = p.y;
+          const steps = 6;
+          const hitSet = new Set();
+          p.invulnTimer = Math.max(p.invulnTimer, 0.35);
+          state.idleTime = 0;
+
+          for (let s = 1; s <= steps; s++) {
+            p.x += Math.cos(dashAngle) * (dashDist / steps);
+            p.y += Math.sin(dashAngle) * (dashDist / steps);
+            resolveEntityObstacles(p, 0);
+            for (const e of getAllTargets()) {
+              if (hitSet.has(e)) continue;
+              if (Math.hypot(e.x - p.x, e.y - p.y) <= area * 0.72 + e.radius) {
+                hitSet.add(e);
+                const kn = ab.knock || 28;
+                damageEnemy(e, dmg, Math.cos(dashAngle) * kn, Math.sin(dashAngle) * kn, ab.slow || 0);
+              }
+            }
+          }
+          state.aoeEffects.push({ type: 'chain', pts: [{ x: startX, y: startY }, { x: p.x, y: p.y }], color: ab.color, life: 0.25, maxLife: 0.25 });
+          state.aoeEffects.push({ type: 'ring', x: p.x, y: p.y, radius: area * 0.85, color: ab.color, life: 0.3, maxLife: 0.3 });
+          break;
+        }
+
+        case 'teleport': {
+          const target = nearest;
+          if (!target) return;
+          const startX = p.x, startY = p.y;
+          const ang = Math.atan2(target.y - startY, target.x - startX);
+          p.x = target.x - Math.cos(ang) * 28;
+          p.y = target.y - Math.sin(ang) * 28;
+          resolveEntityObstacles(p, 0);
+          p.invulnTimer = Math.max(p.invulnTimer, 0.4);
+          state.idleTime = 0;
+          state.aoeEffects.push({ type: 'ring', x: startX, y: startY, radius: 44, color: ab.color, life: 0.26, maxLife: 0.26 });
+          state.aoeEffects.push({ type: 'ring', x: p.x, y: p.y, radius: area, color: ab.color, life: 0.34, maxLife: 0.34 });
+          state.aoeEffects.push({ type: 'chain', pts: [{ x: startX, y: startY }, { x: p.x, y: p.y }], color: ab.color, life: 0.22, maxLife: 0.22 });
+          for (const e of getAllTargets()) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= area + e.radius) {
+              damageEnemy(e, dmg, 0, 0, ab.slow || 0);
+            }
+          }
+          break;
+        }
+
         case 'blink': {
           const target = nearest;
           if (!target) return;
@@ -3098,6 +4172,21 @@
           for (const e of getAllTargets()) {
             if (Math.hypot(e.x - bx, e.y - by) <= area + e.radius) damageEnemy(e, dmg, 0, 0, ab.slow || 0);
           }
+          break;
+        }
+
+        case 'web_tether': {
+          const hit = new Set(), pts = [{ x: p.x, y: p.y }];
+          let cx = p.x, cy = p.y;
+          const hops = (ab.count || 4) + lvl - 1;
+          for (let h = 0; h < hops; h++) {
+            const next = findNearestEnemy(cx, cy, h === 0 ? 520 : 320, hit, true);
+            if (!next) break;
+            hit.add(next); pts.push({ x: next.x, y: next.y });
+            damageEnemy(next, dmg * Math.pow(0.94, h), 0, 0, ab.slow || 2.2);
+            cx = next.x; cy = next.y;
+          }
+          if (pts.length > 1) state.aoeEffects.push({ type: 'web_tether', pts, color: ab.color, life: 0.34, maxLife: 0.34 });
           break;
         }
 
@@ -3256,9 +4345,22 @@
         mx /= mLen; my /= mLen; p.x += mx * stats.speed * dt; p.y += my * stats.speed * dt;
         p.facingX = mx; p.facingY = my; p.isMoving = true;
         p.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 'left' : 'right') : (my < 0 ? 'up' : 'down');
-      } else p.isMoving = false;
+        state.idleTime = 0;
+      } else {
+        p.isMoving = false;
+        state.idleTime += dt;
+      }
       p.animTime += dt;
       resolveEntityObstacles(p, 0);
+
+      // Anti-AFK artillery pressure after 3.5s stationary
+      if (state.afkStrikeCooldown > 0) state.afkStrikeCooldown -= dt;
+      if (state.idleTime >= 3.5 && state.afkStrikeCooldown <= 0) {
+        state.afkStrikeCooldown = 1.8;
+        const strikeDmg = Math.round(16 * (1 + state.elapsed / 120));
+        state.telegraphs.push({ shape: 'circle', x: p.x, y: p.y, radius: 66, elapsed: 0, duration: 0.95, color: '#ef4444', damage: strikeDmg });
+        if (state.idleTime < 4.5) showEquipToast('⚠️ KEEP MOVING! INCOMING ARTILLERY!');
+      }
 
       const currBiome = getBiomeAt(p.x, p.y).biome;
       if (currBiome.id !== state.currentBiomeId) { state.currentBiomeId = currBiome.id; updateBiomeHUD(currBiome); showBiomeToast(currBiome); }
@@ -3285,8 +4387,8 @@
 
       const faction = FACTIONS[state.activeFactionIndex];
       const gammaBoost = state.activeIncursion && state.activeIncursion.type === 'gamma' ? 1.55 : 1.0;
-      state.spawnAccumulator += dt * (1.15 + state.elapsed * 0.014) * faction.spawnRate * gammaBoost;
-      while (state.spawnAccumulator >= 1) { state.spawnAccumulator -= 1; if (state.enemies.length < 130) spawnEnemy(); }
+      state.spawnAccumulator += dt * (1.3 + state.elapsed * 0.022) * faction.spawnRate * gammaBoost;
+      while (state.spawnAccumulator >= 1) { state.spawnAccumulator -= 1; if (state.enemies.length < 180) spawnEnemy(); }
 
       p.abilities.forEach((slot, idx) => {
         const ab = ABILITIES[slot.id];
@@ -3343,7 +4445,7 @@
         if (tg.elapsed >= tg.duration) {
           if (tg.isAmbush) {
             const fac = FACTIONS[state.activeFactionIndex];
-            for (let k = 0; k < 12; k++) { const a = (Math.PI * 2 / 12) * k; const amb = { faction: fac, x: tg.x + Math.cos(a) * tg.radius, y: tg.y + Math.sin(a) * tg.radius, radius: fac.radius, hp: Math.round(fac.baseHp * (1 + state.elapsed / 100)), maxHp: Math.round(fac.baseHp * (1 + state.elapsed / 100)), speed: fac.speed * 1.1, damage: fac.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }; resolveEntityObstacles(amb, 4); state.enemies.push(amb); }
+            for (let k = 0; k < 12; k++) { const a = (Math.PI * 2 / 12) * k; const amb = { faction: fac, isRanged: false, behavior: fac.behavior, projColor: fac.projColor, x: tg.x + Math.cos(a) * tg.radius, y: tg.y + Math.sin(a) * tg.radius, radius: fac.radius, hp: Math.round(fac.baseHp * (1 + state.elapsed / 100)), maxHp: Math.round(fac.baseHp * (1 + state.elapsed / 100)), speed: fac.speed * 1.1, damage: fac.damage, hitFlash: 0, slowTimer: 0, actionTimer: 2, dashTimer: 0, facingLeft: false, animTime: 0 }; resolveEntityObstacles(amb, 4); state.enemies.push(amb); }
           } else if (tg.isDash && tg.bossRef) { tg.bossRef.dashVelX = Math.cos(tg.angle) * 520; tg.bossRef.dashVelY = Math.sin(tg.angle) * 520; tg.bossRef.dashTime = 0.65; }
           else if (tg.shape === 'circle') { state.aoeEffects.push({ type: 'ring', x: tg.x, y: tg.y, radius: tg.radius, color: tg.color, life: 0.35, maxLife: 0.35 }); if (Math.hypot(p.x - tg.x, p.y - tg.y) <= tg.radius + p.radius) damagePlayer(tg.damage); }
           else if (tg.shape === 'line') { const dx = p.x - tg.x, dy = p.y - tg.y, cos = Math.cos(-tg.angle), sin = Math.sin(-tg.angle), lx = dx * cos - dy * sin, ly = dx * sin + dy * cos; if (lx >= 0 && lx <= tg.length && Math.abs(ly) <= tg.width * 0.5 + p.radius) damagePlayer(tg.damage); }
@@ -3414,11 +4516,11 @@
         const dx = p.x - e.x, dy = p.y - e.y, dist = Math.hypot(dx, dy) || 1;
         e.facingLeft = dx < 0;
         let spd = e.speed * (e.slowTimer > 0 ? 0.5 : 1.0);
-        const beh = e.faction.behavior;
+        const beh = e.behavior || e.faction.behavior;
         if (beh === 'ranged') {
           e.actionTimer -= dt;
-          if (dist > 230) { e.x += (dx / dist) * spd * dt; e.y += (dy / dist) * spd * dt; }
-          else if (e.actionTimer <= 0) { e.actionTimer = 2.6 + Math.random() * 0.8; const a = Math.atan2(dy, dx); state.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, radius: 6, damage: e.damage, color: '#facc15', life: 2.6 }); }
+          if (dist > 240) { e.x += (dx / dist) * spd * dt; e.y += (dy / dist) * spd * dt; }
+          else if (e.actionTimer <= 0) { e.actionTimer = 2.4 + Math.random() * 0.8; const a = Math.atan2(dy, dx); state.enemyProjectiles.push({ x: e.x, y: e.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, radius: 6, damage: e.damage, color: e.projColor || '#facc15', life: 2.6 }); }
         } else if (beh === 'dash') {
           e.actionTimer -= dt;
           if (e.dashTimer > 0) { e.dashTimer -= dt; spd *= 2.35; }
@@ -3446,7 +4548,11 @@
         const bHit = resolveEntityObstacles(b, 0);
         if (bHit.collided) { const tx = -bHit.ny, ty = bHit.nx, side = (dx * tx + dy * ty) >= 0 ? 1 : -1; b.x += tx * side * b.speed * 0.7 * dt; b.y += ty * side * b.speed * 0.7 * dt; resolveEntityObstacles(b, 0); }
         b.attackTimer -= dt;
-        if (b.attackTimer <= 0) { b.attackTimer = 3.2; triggerBossAttack(b); }
+        if (b.attackTimer <= 0) {
+          const hpRatio = Math.max(0, b.hp / b.maxHp);
+          b.attackTimer = 2.0 + hpRatio * 1.1;
+          triggerBossAttack(b);
+        }
         if (dist < b.radius + p.radius && p.invulnTimer <= 0) { damagePlayer(b.damage); if (state.mode !== 'playing') return; }
       }
 
@@ -3467,12 +4573,16 @@
             if (p.xp >= p.xpToNext) {
               p.xp -= p.xpToNext; p.level++; p.xpToNext = Math.round(p.xpToNext * 1.28 + 20);
               const prevMastery = getHeroMastery(p.hero.id);
-              if (p.level > prevMastery.maxLevel) {
-                saveHeroMastery(p.hero.id, { maxLevel: p.level });
-                if (prevMastery.maxLevel < OUTFIT_UNLOCK_LEVEL && p.level >= OUTFIT_UNLOCK_LEVEL) {
-                  state.unlockedAltThisRun = true; const alt = HERO_ALT_OUTFITS[p.hero.id];
-                  SFX.unlock(); showEquipToast(`✨ UNLOCKED ALT OUTFIT: ${alt ? alt.name : 'Alt Suit'}!`);
-                } else SFX.levelUp();
+              const prevTier = getUnlockedOutfitTier(prevMastery.maxLevel);
+              const nextMasteryLvl = (prevMastery.maxLevel || 0) + 1;
+              saveHeroMastery(p.hero.id, { maxLevel: nextMasteryLvl });
+              const newTier = getUnlockedOutfitTier(nextMasteryLvl);
+              if (newTier > prevTier) {
+                const unlockedOutfit = getHeroOutfitByTier(p.hero.id, newTier);
+                state.unlockedAltThisRun = true;
+                state.unlockedOutfitName = unlockedOutfit ? `Tier ${newTier}: ${unlockedOutfit.name}` : `Tier ${newTier} Suit`;
+                SFX.unlock();
+                showEquipToast(`✨ UNLOCKED TIER ${newTier} OUTFIT: ${unlockedOutfit ? unlockedOutfit.name : 'Suit'}!`);
               } else SFX.levelUp();
               state.gems.splice(i, 1); updateHUD(); openLevelUpModal(); return;
             }
@@ -3505,9 +4615,17 @@
     function renderBiomeBackground(camX, camY) {
       const startX = Math.floor(camX / TILE_SIZE) - 1, endX = Math.ceil((camX + canvas.width) / TILE_SIZE) + 1;
       const startY = Math.floor(camY / TILE_SIZE) - 1, endY = Math.ceil((camY + canvas.height) / TILE_SIZE) + 1;
+      if (state.tileBiomeCache.size > 4000) state.tileBiomeCache.clear();
       for (let ty = startY; ty <= endY; ty++) {
         for (let tx = startX; tx <= endX; tx++) {
-          const wx = tx * TILE_SIZE, wy = ty * TILE_SIZE, info = getBiomeAt(wx + TILE_SIZE * 0.5, wy + TILE_SIZE * 0.5), b = info.biome;
+          const wx = tx * TILE_SIZE, wy = ty * TILE_SIZE;
+          const tKey = `${tx},${ty}`;
+          let info = state.tileBiomeCache.get(tKey);
+          if (!info) {
+            info = getBiomeAt(wx + TILE_SIZE * 0.5, wy + TILE_SIZE * 0.5);
+            state.tileBiomeCache.set(tKey, info);
+          }
+          const b = info.biome;
           ctx.fillStyle = ((tx + ty) & 1) === 0 ? b.baseColor : b.altColor;
           ctx.fillRect(wx, wy, TILE_SIZE + 1, TILE_SIZE + 1);
           if (info.edgeBlend > 0.02) { ctx.save(); ctx.globalAlpha = info.edgeBlend; ctx.fillStyle = info.neighbor.baseColor; ctx.fillRect(wx, wy, TILE_SIZE + 1, TILE_SIZE + 1); ctx.restore(); }
@@ -3692,10 +4810,14 @@
       ctx.imageSmoothingEnabled = false;
       for (const e of state.enemies) {
         ctx.save(); ctx.translate(e.x, e.y); if (e.facingLeft) ctx.scale(-1, 1);
-        const sheet = spriteStore.enemies[e.faction.id], frame = Math.floor(e.animTime * 6) % 2, drawSize = e.faction.id === 'sentinel' ? 54 : 34;
+        const sheet = spriteStore.enemies[e.faction.id], frame = Math.floor(e.animTime * 6) % 2, drawSize = e.faction.id === 'sentinel' ? 60 : 40;
         if (e.hitFlash > 0) ctx.filter = 'brightness(3.5) contrast(2)';
-        if (sheet) ctx.drawImage(sheet, frame * 16, 0, 16, 16, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+        if (sheet) ctx.drawImage(sheet, frame * 24, 0, 24, 24, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
         ctx.filter = 'none';
+        if (e.isRanged) {
+          ctx.beginPath(); ctx.arc(0, -drawSize * 0.42, 3, 0, Math.PI * 2);
+          ctx.fillStyle = e.projColor || '#facc15'; ctx.fill();
+        }
         if (e.slowTimer > 0) { ctx.beginPath(); ctx.arc(0, 0, e.radius + 4, 0, Math.PI * 2); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke(); }
         ctx.restore();
       }
@@ -3707,7 +4829,7 @@
         if (b.facingLeft) ctx.scale(-1, 1);
         const sheet = spriteStore.bosses[b.def.id], frame = Math.floor(b.animTime * 5) % 2;
         if (b.hitFlash > 0) ctx.filter = 'brightness(3.5) contrast(2)';
-        if (sheet) ctx.drawImage(sheet, frame * 24, 0, 24, 24, -42, -42, 84, 84);
+        if (sheet) ctx.drawImage(sheet, frame * 32, 0, 32, 32, -48, -48, 96, 96);
         ctx.filter = 'none'; ctx.restore();
       }
 
@@ -3716,7 +4838,7 @@
       const activeSlot = p.abilities[state.activeSlotIndex] || p.abilities[0], activeAb = ABILITIES[activeSlot.id];
       ctx.beginPath(); ctx.arc(0, 0, p.radius + 8, 0, Math.PI * 2); ctx.fillStyle = activeAb.color + '28'; ctx.fill();
       if (p.hitFlash > 0) ctx.filter = 'brightness(3.5) contrast(2)';
-      drawHeroSpriteToCtx(ctx, p.hero.id, 0, -2, 48, p.dir, p.isMoving, p.animTime, null, p.useAltOutfit);
+      drawHeroSpriteToCtx(ctx, p.hero.id, 0, -2, 58, p.dir, p.isMoving, p.animTime, null, p.outfitTier);
       ctx.filter = 'none'; ctx.restore();
 
       p.abilities.forEach((slot, idx) => {
@@ -3743,6 +4865,41 @@
         ctx.save(); ctx.globalAlpha = alpha;
         if (ef.type === 'ring') { ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.radius * (1.15 - alpha * 0.35), 0, Math.PI * 2); ctx.strokeStyle = ef.color; ctx.lineWidth = 4; ctx.stroke(); }
         else if (ef.type === 'xslash') { ctx.strokeStyle = ef.color; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ef.x - ef.radius * 0.7, ef.y - ef.radius * 0.7); ctx.lineTo(ef.x + ef.radius * 0.7, ef.y + ef.radius * 0.7); ctx.moveTo(ef.x + ef.radius * 0.7, ef.y - ef.radius * 0.7); ctx.lineTo(ef.x - ef.radius * 0.7, ef.y + ef.radius * 0.7); ctx.stroke(); }
+        else if (ef.type === 'sword_arc') {
+          ctx.translate(ef.x, ef.y);
+          ctx.rotate(ef.angle);
+          const sweep = 1.15;
+          ctx.beginPath();
+          ctx.arc(0, 0, ef.radius, -sweep, sweep);
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 10 * alpha + 3;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, ef.radius * 0.88, -sweep * 0.9, sweep * 0.9);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        else if (ef.type === 'web_tether') {
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 5;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ef.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ef.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+          for (let k = 1; k < ef.pts.length; k++) {
+            ctx.beginPath();
+            ctx.arc(ef.pts[k].x, ef.pts[k].y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+        }
         else if (ef.type === 'chain') { ctx.strokeStyle = ef.color; ctx.lineWidth = 3; ctx.beginPath(); ef.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke(); }
         else if (ef.type === 'bolt') { ctx.strokeStyle = ef.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ef.x, ef.y - 260); ctx.lineTo(ef.x, ef.y); ctx.stroke(); ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2); ctx.fillStyle = ef.color; ctx.globalAlpha = alpha * 0.35; ctx.fill(); }
         ctx.restore();
@@ -3822,7 +4979,7 @@
       if (isNewRecord) badge.classList.remove('hidden'); else badge.classList.add('hidden');
 
       const outfitBanner = document.getElementById('outfitUnlockedBanner');
-      if (state.unlockedAltThisRun) { const alt = HERO_ALT_OUTFITS[hero.id]; outfitBanner.textContent = `✨ NEW OUTFIT UNLOCKED: ${alt ? alt.name : 'Alt Suit'}!`; outfitBanner.classList.remove('hidden'); }
+      if (state.unlockedAltThisRun) { outfitBanner.textContent = `✨ NEW OUTFIT UNLOCKED: ${state.unlockedOutfitName || 'Alt Suit'}!`; outfitBanner.classList.remove('hidden'); }
       else outfitBanner.classList.add('hidden');
 
       document.getElementById('hud').classList.add('hidden');
@@ -3857,7 +5014,7 @@
         const dirCycle = ['down', 'left', 'up', 'right'];
         cardPreviewCanvases.forEach((meta, heroId) => {
           const pCtx = meta.canvas.getContext('2d'); pCtx.clearRect(0, 0, 48, 48);
-          drawHeroSpriteToCtx(pCtx, heroId, 24, 24, 42, meta.hovering ? dirCycle[Math.floor(tSec * 1.4) % 4] : 'down', true, tSec, null, meta.useAlt);
+          drawHeroSpriteToCtx(pCtx, heroId, 24, 24, 46, meta.hovering ? dirCycle[Math.floor(tSec * 1.4) % 4] : 'down', true, tSec, null, meta.outfitTier);
         });
       }
 
@@ -3898,8 +5055,82 @@
       document.getElementById('randomHeroBtn').addEventListener('click', pickRandomHero);
       document.getElementById('startRunBtn').addEventListener('click', startRun);
       document.getElementById('claimChestBtn').addEventListener('click', () => { document.getElementById('chestModal').classList.add('hidden'); state.mode = 'playing'; });
+
+      const syncAudioUI = () => {
+        const pct = Math.round(SFX.volume * 100);
+        const icon = SFX.muted || pct === 0 ? '🔇' : '🔊';
+        document.getElementById('muteBtn').textContent = icon;
+        document.getElementById('settingsMuteBtn').textContent = icon;
+        document.getElementById('volumeSlider').value = pct;
+        document.getElementById('volumePctLabel').textContent = `${pct}%`;
+      };
+      syncAudioUI();
+
+      document.getElementById('openSettingsMenuBtn').addEventListener('click', () => {
+        syncAudioUI();
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('openSettingsPauseBtn').addEventListener('click', () => {
+        syncAudioUI();
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+      document.getElementById('settingsMuteBtn').addEventListener('click', () => {
+        SFX.muted = !SFX.muted;
+        SFX.save();
+        syncAudioUI();
+      });
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        SFX.volume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        if (SFX.volume > 0 && SFX.muted) SFX.muted = false;
+        SFX.save();
+        syncAudioUI();
+      });
+      document.getElementById('settingsFullscreenBtn').addEventListener('click', toggleFullscreen);
+      document.getElementById('fullscreenBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
+      document.getElementById('fullscreenBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+
+      const applySecretCode = () => {
+        const input = document.getElementById('cheatCodeInput');
+        const status = document.getElementById('cheatCodeStatus');
+        const code = (input.value || '').trim().toUpperCase();
+        if (!code) return;
+        if (code === 'UNLOCKALL' || code === 'SUITS') {
+          const all = loadMastery();
+          HEROES.forEach(h => {
+            const curr = getHeroMastery(h.id);
+            all[h.id] = { maxLevel: Math.max(curr.maxLevel || 0, 100), outfitTier: curr.outfitTier || 0, useAlt: (curr.outfitTier || 0) > 0 };
+          });
+          safeSetStorage(MASTERY_KEY, all);
+          renderHeroGrid();
+          SFX.unlock();
+          status.style.color = '#4ade80';
+          status.textContent = `✨ All ${HEROES.length * 3} multi-tier outfits (Lv 10/50/100) unlocked!`;
+          showEquipToast(`✨ ALL ${HEROES.length * 3} MULTI-TIER OUTFITS UNLOCKED!`);
+          input.value = '';
+        } else if (code === 'RESETSUITS') {
+          safeSetStorage(MASTERY_KEY, {});
+          renderHeroGrid();
+          status.style.color = '#facc15';
+          status.textContent = '🔒 All alternate outfits reset to locked.';
+          showEquipToast('🔒 ALT OUTFITS RESET');
+          input.value = '';
+        } else {
+          status.style.color = '#f87171';
+          status.textContent = 'Invalid code. Try UNLOCKALL or RESETSUITS.';
+        }
+      };
+
+      document.getElementById('applyCodeBtn').addEventListener('click', applySecretCode);
+      document.getElementById('cheatCodeInput').addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') applySecretCode();
+      });
+
       document.getElementById('muteBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
-      document.getElementById('muteBtn').addEventListener('click', (e) => { e.stopPropagation(); SFX.muted = !SFX.muted; document.getElementById('muteBtn').textContent = SFX.muted ? '🔇' : '🔊'; });
+      document.getElementById('muteBtn').addEventListener('click', (e) => { e.stopPropagation(); SFX.muted = !SFX.muted; SFX.save(); syncAudioUI(); });
       document.getElementById('pauseBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
       document.getElementById('pauseBtn').addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
       document.getElementById('resumeBtn').addEventListener('click', togglePause);
